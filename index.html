@@ -630,15 +630,16 @@ const NAME=`${CAP}(?:[ \\t]+${CAP}){0,3}`;
 const CAPW="(?:\\p{Lu}\\.|\\p{Lu}(?:\\p{Ll}+|\\p{Lu}*)(?:['’]\\p{Lu}?\\p{Ll}*)?(?!\\p{L}))";
 const SEP='(?: +| *\\n(?=\\p{Lu}) *)';
 const NAMEW=`${CAPW}(?:${SEP}${CAPW}){0,3}`;
-const clean=t=>t.normalize('NFC').replace(/[\u00a0\u2007\u202f]/g,' ').replace(/[\u200b-\u200d\u2060\ufeff\u00ad]/g,'').replace(/\r\n?/g,'\n');
+const ENT=t=>/&(?:#|nbsp;)/i.test(t)?t.replace(/&#(x[\da-f]{2,5}|\d{2,6});/gi,(a,n)=>{const c=n[0]==='x'||n[0]==='X'?parseInt(n.slice(1),16):+n;return c>=160&&c<65536&&!(c>=0xd800&&c<0xe000)?String.fromCodePoint(c):a}).replace(/&nbsp;/gi,' '):t;
+const clean=t=>ENT(t).normalize('NFC').replace(/[\u00a0\u2007\u202f]/g,' ').replace(/[\u200b-\u200d\u2060\ufeff\u00ad]/g,'').replace(/\r\n?/g,'\n');
 const MID=['văn','thị','đức','minh','ngọc','thanh','hữu','quốc','xuân','hồng','kim','công','đình','duy','thế','bá','quang','trọng','tiến','mạnh','hoàng','thu','phương','gia','tuấn','trung','hải','huy','hoài','bảo','khánh','thùy','diệu','mỹ'];
-const HON=['ông','bà','anh','chị','cô','chú','bác','cháu','em','đồng chí','đ/c','đc','ông/bà','tôi là','tên là','họ và tên','họ tên','người làm đơn','người ký','ký bởi','vợ là','chồng là','con là','chủ hộ','hộ','công dân','học sinh','bệnh nhân','người dân','thường gọi là','tên thường gọi','đi cùng','cùng với','đi kèm'];
+const HON=['ông','bà','anh','chị','cô','chú','bác','cháu','em','đồng chí','đ/c','đc','ông/bà','tôi là','tên là','họ và tên','họ tên','người làm đơn','người ký','ký bởi','vợ là','chồng là','con là','chủ hộ','hộ','công dân','học sinh','bệnh nhân','người dân','thường gọi là','tên thường gọi','đi cùng','cùng với','đi kèm','bé','sếp','bạn','dì','cậu','thầy','cụ','thím','mợ','khách'];
 const NOT_NAMES=new Set(['hồ sơ','hồ chứa','đào tạo','lý lịch','lý do','lý luận','lý thuyết','thái độ','cao su','cao điểm','cao tốc','cao đẳng','cao học','mai táng','lâm nghiệp','lâm sản','lâm thời','vũ trang','võ trang','chu kỳ','chu trình','lưu ý','lưu trữ','lưu hành','lưu thông','đinh lăng','hà khắc','châu lục','vương quốc','triệu chứng','tăng cường','tăng trưởng','lục địa','kiều bào','khổng lồ','bạch đàn','tiêu chí','tiêu chuẩn','tiêu dùng','hàn quốc','hầu hết','từ ngày','từ khi','đàm phán','thân nhân','thạch cao','viên chức','la bàn','tống đạt','mã số','mã hóa','đặng ký','ninh bình','ninh thuận','đoàn thể','đoàn kết','đoàn viên','trương mục','dương lịch','âm dương','hoàng gia','phạm vi','phạm nhân','phan thiết','đỗ xe','ngô nghê','bùi ngùi','tô điểm','hứa hẹn','lại có','từ chối','lã chã','thái bình','thái nguyên']);
-for(const x of ['văn phòng','văn bản','văn thư','văn hóa','văn kiện','quản lý','quản trị','quản đốc','đồng ý','đồng bộ','đồng nai','đồng tháp','kim ngạch','kim loại','cung cấp','cung ứng','bàn giao','chế độ','chế tài','phù hợp','phí dịch','tôn trọng','tôn giáo','dư nợ','hoàn thành','hoàn trả','hoàn ứng','lương tháng','lương thử','lương cơ','lương thực','lương net','lương gross','lương thưởng','lương ngày','lương giờ','lương ca','lương kpi','lương cứng','lương đóng','lương chính','lương thời','lương khoán','lương sản','lương bảo','lương t','lưu file','lai xe','mã nv','mã nhân','hồ chí','cao điểm','đoàn phí','tăng ca'])NOT_NAMES.add(x);
+for(const x of ['văn phòng','văn bản','văn thư','văn hóa','văn kiện','quản lý','quản trị','quản đốc','đồng ý','đồng bộ','đồng nai','đồng tháp','kim ngạch','kim loại','cung cấp','cung ứng','bàn giao','chế độ','chế tài','phù hợp','phí dịch','tôn trọng','tôn giáo','dư nợ','hoàn thành','hoàn trả','hoàn ứng','lương tháng','lương thử','lương cơ','lương thực','lương net','lương gross','lương thưởng','lương ngày','lương giờ','lương ca','lương kpi','lương cứng','lương đóng','lương chính','lương thời','lương khoán','lương sản','lương bảo','lương t','lưu file','lai xe','mã nv','mã nhân','hồ chí','cao điểm','đoàn phí','tăng ca','kim chỉ','tu van','tư vấn','thể','hàng','sạn'])NOT_NAMES.add(x);
 for(const x of [...NOT_NAMES])NOT_NAMES.add(x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d'));
 const tc=t=>t.charAt(0)+t.slice(1).toLowerCase();
 const HONSET=new Set(['ông','bà','anh','chị','cô','chú','bác','cháu','em','đ/c','đc']);
-const COLS=[[/^(mã (số )?(nv|nhân viên|nhân sự|đtv|điện thoại viên|nlđ|người lao động|thẻ|chấm công)(?!\p{L})|ms ?nv|ma (so )?(nv|nhan vien|dtv)|user|tên (đăng nhập|truy cập|user)|tài khoản (tổng đài|đăng nhập|user)|(employee|staff) (id|code|no)|agent|ext(ension)?(?!\p{L})|(số )?máy lẻ)/iu,'code'],[/^(họ|tên|nhân viên|nhân sự|điện thoại viên|người lao động|nlđ(?!\p{L})|đtv(?!\p{L})|nv(?!\p{L})|người (phụ thuộc|liên hệ|duyệt|lập|ký|thụ hưởng)|chủ (tài khoản|tk)|thụ hưởng|họ đệm|trưởng (nhóm|ca|phòng)|tổ trưởng|quản lý trực tiếp|ho (va |& ?)?ten|ten( nhan vien| nv)?$|nhan vien|full ?name|name|employee|agent name)(?! *(mới|nghỉ|đơn vị|dự án|công ty|phòng|ngân hàng|bộ phận|chức|ca|file|sản phẩm|gói|nhóm|kênh|chi nhánh|khách sạn|hàng))/iu,'custom'],[/^(họ (và )?tên|họ tên chủ hộ|chủ hộ|người (đề nghị|khiếu nại|nhận)|tên (người|học sinh|cán bộ|hộ))/i,'custom'],[/^(địa chỉ|nơi ở|thường trú|tạm trú|chỗ ở|quê quán)/i,'addr'],[/^(số )?(cccd|cmnd|căn cước|định danh|hộ chiếu)/i,'cccd'],[/^(số )?(điện thoại|đt(?!v)|sđt|di động|dien thoai|sdt|phone|mobile)/i,'phone'],[/^(ngày|năm|ngày,? tháng,? năm) sinh/i,'dob'],[/^e-?mail/i,'email'],[/^(số )?(tài khoản|stk|tk(?!\p{L})|tai khoan)/iu,'stk'],[/^(mã số thuế|mst)/i,'mst'],[/^(ns|n\/s|sinh ngày)$/i,'dob'],[/^(số |mã )?(sổ )?(bhyt|bhxh|thẻ bhyt|bảo hiểm)/i,'cccd'],[/^(biển số|bks|biển kiểm soát)/i,'plate'],[/^dân tộc/i,'sens:dân tộc'],[/^tôn giáo/i,'sens:tôn giáo'],[/^(tình trạng sức khỏe|bệnh(?! *(viện|xá|nhân))|loại khuyết tật|dạng khuyết tật)/i,'sens:sức khỏe'],[/^(tiền án|tiền sự|án tích)/i,'sens:án tích'],[/^((tổng|mức|tiền) )*(lương|thu nhập|thưởng|phụ cấp|trợ cấp|thực (nhận|lĩnh|trả)|còn (nhận|lĩnh)|tạm ứng|khấu trừ|thuế|hoa hồng|đơn giá|số tiền|thành tiền|tổng (tiền|cộng)|luong|thuc (nhan|linh))/i,'money']];
+const COLS=[[/^(bank account|account (no|number)|acc(ount)? no)/i,'stk'],[/^(date of birth|birth ?day|dob)/i,'dob'],[/^(address|dia chi)/i,'addr'],[/^(id (card|no|number)|citizen id)/i,'cccd'],[/^mã số$/i,'code'],[/^(mã (số )?(nv|nhân viên|nhân sự|đtv|điện thoại viên|nlđ|người lao động|thẻ|chấm công)(?!\p{L})|ms ?nv|ma (so )?(nv|nhan vien|dtv)|user|tên (đăng nhập|truy cập|user)|tài khoản (tổng đài|đăng nhập|user)|(employee|staff) (id|code|no)|agent|ext(ension)?(?!\p{L})|(số )?máy lẻ)/iu,'code'],[/^(họ|tên|nhân viên|nhân sự|điện thoại viên|người lao động|nlđ(?!\p{L})|đtv(?!\p{L})|nv(?!\p{L})|người (phụ thuộc|liên hệ|duyệt|lập|ký|thụ hưởng|trực|làm|gửi|thay|đổi|phụ trách|thực hiện|giao|báo cáo|kiểm tra|bàn giao|đại diện|vi phạm)|nhân sự trực|thành viên|hvt(?!\p{L})|h\.v\.t|phụ trách|leader|chủ (tài khoản|tk)|thụ hưởng|họ đệm|trưởng (nhóm|ca|phòng)|tổ trưởng|quản lý trực tiếp|ho (va |& ?)?ten|ten( nhan vien| nv)?$|nhan vien|full ?name|name|employee|agent name)(?! *(mới|nghỉ|đơn vị|dự án|công ty|phòng|ngân hàng|bộ phận|chức|ca|file|sản phẩm|gói|nhóm|kênh|chi nhánh|khách sạn|hàng))/iu,'custom'],[/^(họ (và )?tên|họ tên chủ hộ|chủ hộ|người (đề nghị|khiếu nại|nhận)|tên (người|học sinh|cán bộ|hộ))/i,'custom'],[/^(địa chỉ|nơi ở|thường trú|tạm trú|chỗ ở|quê quán)/i,'addr'],[/^(số )?(cccd|cmnd|căn cước|định danh|danh tính|hộ chiếu|giấy tờ|can cuoc|passport)/i,'cccd'],[/^(số )?(điện thoại|đt(?!v)|sđt|di động|dien thoai|sdt|phone|mobile|liên lạc|zalo)/i,'phone'],[/^(ngày|năm|ngày,? tháng,? năm) sinh/i,'dob'],[/^e-?mail/i,'email'],[/^(số )?(tài khoản|stk|tk(?!\p{L})|tai khoan)/iu,'stk'],[/^(mã số thuế|mst)/i,'mst'],[/^(ns|n\/s|sinh ngày)$/i,'dob'],[/^(số |mã )?(sổ )?(bhyt|bhxh|thẻ bhyt|bảo hiểm)/i,'cccd'],[/^(biển số|bks|biển kiểm soát)/i,'plate'],[/^dân tộc/i,'sens:dân tộc'],[/^tôn giáo/i,'sens:tôn giáo'],[/^(tình trạng sức khỏe|bệnh(?! *(viện|xá|nhân))|loại khuyết tật|dạng khuyết tật)/i,'sens:sức khỏe'],[/^(tiền án|tiền sự|án tích)/i,'sens:án tích'],[/^((tổng|mức|tiền) )*(lương|thu nhập|thưởng|phụ cấp|trợ cấp|thực (nhận|lĩnh|trả)|còn (nhận|lĩnh)|tạm ứng|khấu trừ|thuế|hoa hồng|đơn giá|số tiền|thành tiền|tổng (tiền|cộng)|luong|thuc (nhan|linh))/i,'money']];
 const BIGRAM=new Set(['bình thường','bình yên','bình an','bình đẳng','bình quân','bình chọn','an toàn','an ninh','an sinh','hòa bình','hòa giải','hòa nhập','minh bạch','thành công','thành phố','thành viên','thành lập','tâm lý','tâm huyết','đức tính','hải quan','hải sản','quang cảnh','phúc lợi','hạnh phúc','lan rộng','lan tỏa','hoa quả','hoa màu','mai sau','trung bình','trung tâm','trung ương','xuân hè','thu hồi','thu nhập','thu ngân','hùng vĩ','nam bộ','tiến độ','tiến hành','tiến bộ','thắng lợi','dũng cảm','khánh thành','nghĩa vụ','tài chính','tài sản','long trọng','phong trào','cường độ','quân sự','hiền lành','linh hoạt','thanh toán','thanh tra','thanh niên','kim loại','chiến lược','chiến dịch','toàn bộ','toàn diện','hưng thịnh','thịnh vượng','vinh dự','lâm sàng','sơn hà','phương án','phương pháp','phương tiện','hương ước','quý vị','quý báu','ngọc ngà','thủy lợi','thủy sản','hoàng hôn','dương tính','hà khắc','tú tài','nhân dân','nhân viên','việt nam','ngân hàng','ngân sách','ngân quỹ','ngân khố','hoa hồng','hoa văn','hoa lợi','lan can','mai mối','hương vị','hương ước','nhung lụa','trang trại','trang phục','trang thiết','trang web','trang trọng','yến sào','yến tiệc','thảo luận','thảo nguyên','thảo dược','linh kiện','linh hồn','linh động','hạnh kiểm','loan báo','tuyết rơi','oanh tạc','cường quốc','dũng khí','hùng mạnh','khoa học','khoa phòng','mạnh mẽ','nam giới','phúc đáp','phúc khảo','quân đội','thắng cảnh','tuấn tú','vinh quang','hải đảo','lộc vừng','tài liệu','tài khoản','tài nguyên','toàn dân','toàn thể','hiếu học','đạt được','đạt chuẩn','đạt yêu','sơn nước','trung thực','bảo hiểm','bảo vệ','bảo đảm','huy động','huy chương','khánh tiết','diệu kỳ','mỹ thuật','mỹ phẩm','hải ngoại','thu thập','thu phí','thành tích','thành phần','quang vinh','dương lịch','hoàng thành','thu hút','minh chứng','phương hướng','phương thức','thanh lý','an tâm','an cư','bình luận','bình xét','đức độ','công tác','công dân','công an']);
 const SUR=['Nguyễn','Trần','Lê','Phạm','Hoàng','Huỳnh','Phan','Vũ','Võ','Đặng','Bùi','Đỗ','Hồ','Ngô','Dương','Lý','Đinh','Trịnh','Đoàn','Lâm','Mai','Cao','Lương','Tạ','Hà','Tô','Đào','Chu','Lưu','Kiều','Thái','La','Quách','Triệu','Tăng','Lục','Hứa','Châu','Trương','Đàm','Khúc','Mạc','Nông','Vi','Lò','Lại','Phùng','Âu','Thân','Doãn','Từ','Nghiêm','Vương','Diệp','Mã','Tống','Bạch','Khổng','Thạch','Lã','Hầu','Tiêu','Hàn','Ninh','Viên','Giàng','Sùng','Vàng','Thào','Mùa','Hờ','Lù','Quàng','Lường','Cầm','Tòng','Bế','Ma','Ksor','Rơ','Siu','Nay','Rah','Y','Lô','Ngân','Sầm','Kpă','Kpuih','Rcom','Niê','Giáp','Kha','Mông','Lèo','Đèo','Hà','Lục'];
 const na=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');
@@ -647,11 +648,11 @@ const PLAIN=[...SUR,...RARE].map(na);
 SUR.push(...new Set([...RARE,...PLAIN].filter(x=>!SUR.includes(x))));
 const RISKY=new Set([...RARE,...RARE.map(na),'Do','Ho','Ly','Vo','Vu','Ha','Mai','Cao','Thai','Tu','Ma','Au','Luc','Vien','Tieu','Han','Chau','Lam','Ngan','Lo','Vang','To','Ta','Chu','Dao','Doan','Luong','Lương','Luu','Kieu','Bach','Thach','Lai','Than','Be','Cam','Dam','Tang','Y','Ma','Nay','Lô','Vi','La','Hà','Mai','Cao','Thái','Từ','Mã','Âu','Lục','Ninh','Viên','Tiêu','Hàn','Kha','Mông','Châu','Lâm','Kim','Ngân','Lò','Vàng']);
 const SURSET=new Set(SUR);
-const STOP=new Set(['Trưởng','Phó','Chủ','Bí','Giám','Cán','Kế','Thư','Tổ','Chánh','Đội','Đại','Thượng','Trung','Thiếu','Ủy','Hội','Kính','Người','Ông','Bà','Anh','Chị','Xã','Thôn','Xóm','Phường','Huyện','Tỉnh','Quận','Năm','Ngày','Tháng','Số','Điện','Email','Theo','Tại','Hiện','Nếu','Đề','Xin','Vì','Do','Và','Nhưng','Đã','Có','Không','Cùng','Sau','Trước','Khi','UBND','HĐND','Địa','Họ','Nơi','Quê','Giới','Dân','Nghề','Ký','Ghi','Điều','Căn','Mục','Phần','Chương','Kính','Nội','Thời']);
+const STOP=new Set(['Trưởng','Phó','Chủ','Bí','Giám','Cán','Kế','Thư','Tổ','Chánh','Đội','Đại','Thượng','Trung','Thiếu','Ủy','Hội','Kính','Người','Ông','Bà','Anh','Chị','Xã','Thôn','Xóm','Phường','Huyện','Tỉnh','Quận','Năm','Ngày','Tháng','Số','Điện','Email','Theo','Tại','Hiện','Nếu','Đề','Xin','Vì','Do','Và','Nhưng','Đã','Có','Không','Cùng','Sau','Trước','Khi','UBND','HĐND','Địa','Họ','Nơi','Quê','Giới','Dân','Nghề','Ký','Ghi','Điều','Căn','Mục','Phần','Chương','Kính','Nội','Thời','Cô','Chú','Em','Hàng','Sạn','Phòng','Thầy','Đọc','Kỹ','Bộ','Chi','Dự','Tháng','Ca','Lịch','Bảng','Gửi','Nhân']);
 const PLACE_NAMES=new Set(['hà nội','hà giang','hà tĩnh','hà nam','hồ chí minh','cao bằng','lâm đồng','thái bình','thái nguyên','phan thiết','phan rang','lương sơn','mai châu','lý sơn','hà tiên','hà đông','hà tây','lê lợi','trần hưng đạo','lý thường kiệt','nguyễn trãi','nguyễn huệ','lê duẩn','hồ tùng mậu','hoàng hoa thám','phan đình phùng','trần phú','lê lai','hai bà trưng']);
 const adminBefore=t=>ADMIN_BEFORE.test(t.replace(/(?:[ \t]+(?:\p{Lu}{2,}|[Tt]iểu học|[Mm]ầm non|[Tt]rung học cơ sở|[Tt]rung học phổ thông|[Pp]hổ thông|[Đđ]a khoa|[Dd]ân tộc nội trú|[Cc]huyên|[Qq]uốc tế|[Nn]hân dân|[Ll]iên cấp|[Cc]ấp \d))+[ \t]*$/u,' '));
 const ADMIN_BEFORE=/(?:tỉnh|thành phố|tp\.?|huyện|quận|xã|phường|thị trấn|thị xã|đường|phố|thôn|xóm|ấp|bản|tổ|khu|ngõ|hẻm|trường|cầu|chợ|bệnh viện|trạm|bộ|sở|phòng|viện|chùa|đình|nhà văn hóa|sông|núi|công viên|bến|ga|khu công nghiệp|cụm công nghiệp|đại học|học viện|giải|cúp|quỹ|hội|tượng đài|lăng|đền|nhà thờ|di tích|nhà máy)[ \t]*$/iu;
-const HEALTH=['Methadone','tâm thần phân liệt','HIV/AIDS','suy dinh dưỡng thể thấp còi','khuyết tật vận động','khuyết tật trí tuệ','bị điếc','điếc','khiếm thính','khiếm thị','bị mù','mù lòa','câm điếc','bị câm','bị liệt','liệt nửa người','bại não','sa sút trí tuệ','Alzheimer','Parkinson','bệnh lao','suy tim','nhồi máu cơ tim','tai biến','chấn thương sọ não','bệnh thần kinh','hen suyễn','lọc máu','ghép thận','nhiễm HIV','dương tính','ung bướu','ung thư','HIV','AIDS','lao phổi','tâm thần','trầm cảm','rối loạn tâm thần','động kinh','đột quỵ','suy thận','chạy thận','tiểu đường','đái tháo đường','khuyết tật','mang thai','có thai','sảy thai','phá thai','nghiện ma túy','cai nghiện','nghiện rượu','xạ trị','hóa trị','viêm gan B','viêm gan C','bại liệt','tự kỷ'];
+const HEALTH=['Methadone','tâm thần phân liệt','HIV/AIDS','suy dinh dưỡng thể thấp còi','khuyết tật vận động','khuyết tật trí tuệ','bị điếc','điếc','khiếm thính','khiếm thị','bị mù','mù lòa','câm điếc','bị câm','bị liệt','liệt nửa người','bại não','sa sút trí tuệ','Alzheimer','Parkinson','bệnh lao','suy tim','nhồi máu cơ tim','tai biến','chấn thương sọ não','bệnh thần kinh','hen suyễn','lọc máu','ghép thận','nhiễm HIV','dương tính','ung bướu','ung thư','HIV','AIDS','lao phổi','tâm thần','trầm cảm','rối loạn tâm thần','động kinh','đột quỵ','suy thận','chạy thận','tiểu đường','đái tháo đường','khuyết tật','mang thai','có thai','sảy thai','sẩy thai','phá thai','nghiện ma túy','cai nghiện','nghiện rượu','xạ trị','hóa trị','viêm gan B','viêm gan C','bại liệt','tự kỷ'];
 const RELIG=['Công giáo','Thiên Chúa giáo','Phật giáo','đạo Tin Lành','Tin Lành','Cao Đài','Hòa Hảo','Hồi giáo','theo đạo'];
 const LEGAL=['từng đi tù','chấp hành xong án phạt tù','đang bị tạm giữ','đối tượng nghiện','đi cai nghiện','cải tạo không giam giữ','án treo','tiền án','tiền sự','án tích','đang chấp hành án','chấp hành án phạt tù','bị kết án','bị khởi tố','bị tạm giam','bị truy nã','đang bị điều tra'];
 const ETH=['Kinh','Tày','Thái','Mường','Khmer','Khơ-me','Hoa','Nùng','Mông',"H'Mông",'H’Mông','Hmông','Dao','Gia Rai','Gia-rai','Jrai','Ê Đê','Ê-đê','Ba Na','Ba-na','Xơ Đăng','Sán Chay','Cơ Ho','Chăm','Sán Dìu','Hrê','Mnông',"M'Nông",'Ra Glai','Xtiêng','Bru-Vân Kiều','Vân Kiều','Thổ','Giáy','Cơ Tu','Gié Triêng','Mạ','Khơ Mú','Tà Ôi','Chơ Ro','Kháng','Xinh Mun','Hà Nhì','Chu Ru','Lào','La Chí','La Ha','Phù Lá','La Hủ','Lự','Lô Lô','Chứt','Mảng','Pà Thẻn','Cơ Lao','Cống','Bố Y','Si La','Pu Péo','Brâu','Ơ Đu','Rơ Măm'];
@@ -665,20 +666,22 @@ const T={ // type: [group, label, default on, priority]
 const R=(type,src,g=0,flags='gud',noStop=false)=>({type,re:new RegExp(src,flags),g,noStop});
 const RULES=[
   R('person',`(?<!\\p{L})${alt(HON)} *:? *(?<= )(${NAMEW})`,1),
-  R('person',`(?<!\\p{L})(?:${SUR.join('|')}|${SUR.map(x=>x.toUpperCase()).join('|')})(?:${SEP}${CAPW}){1,3}`),
+  R('person',`(?<!\\p{L})(?:${SUR.join('|')}|${SUR.map(x=>x.toUpperCase()).join('|')})(?:${SEP}${CAPW}){1,4}`),
+  R('person',`(?<!\\p{L})Công (?:Tằng|Huyền) Tôn Nữ(?: ${CAPW}){1,4}`),
+  R('person',`(?<!\\p{L})K['’]\\p{Lu}\\p{Ll}+(?!\\p{L})`),
   R('person',`(?<!\\p{L})[HKMhkm]['’]\\p{Lu}(?:\\p{Ll}+|\\p{Lu}+)(?:${SEP}${CAPW}){1,2}`),
   R('person',`(?<!\\p{L})${alt(HON)}[ \\t]+((?:${SUR.map(x=>x.toLowerCase()).join('|')})[ \\t]+${alt(MID)}(?:[ \\t]+\\p{Ll}+(?!\\p{L})){1,2})`,1),
   R('person',`(?<!\\p{L})${alt(['ông','bà','anh','chị','cô','chú','bác','dì','cậu'])}[ \\t]+(Hai|Ba|Tư|Năm|Sáu|Bảy|Tám|Chín|Mười|Út)(?![\\p{L}\\d])(?![ \\t]*\\d)`,1,'gud',true),
-  R('addr',`(?<!\\p{L})${alt(['địa chỉ thường trú','địa chỉ liên hệ','địa chỉ','nơi ở hiện tại','nơi ở hiện nay','nơi ở','nơi cư trú','nơi thường trú','nơi tạm trú','thường trú','tạm trú','quê quán','nguyên quán','nơi sinh','chỗ ở hiện nay','chỗ ở'])}[ \\t]*:[ \\t]*([^\\n;]{3,90}?)(?=[ \\t]*(?:[;\\n]|$|\\.[ \\t]*\\n|\\.[ \\t]*$))`,1),
+  R('addr',`(?<!\\p{L})${alt(['dia chi','thuong tru','tam tru','địa chỉ thường trú','địa chỉ liên hệ','địa chỉ','nơi ở hiện tại','nơi ở hiện nay','nơi ở','nơi cư trú','nơi thường trú','nơi tạm trú','thường trú','tạm trú','quê quán','nguyên quán','nơi sinh','chỗ ở hiện nay','chỗ ở'])}[ \\t]*:[ \\t]*([^\\n;]{3,90}?)(?=[ \\t]*(?:[;\\n]|$|\\.[ \\t]*\\n|\\.[ \\t]*$))`,1),
   R('link',`(?:https?://)?(?:www\\.|m\\.)?(?:facebook|fb|zalo|tiktok|youtube|instagram|twitter|x)\\.(?:com|me|vn)/[^\\s,;)\\]]+`),
   R('role',`(?<!\\p{L})${alt(['phó chủ tịch','chủ tịch','PCT','phó bí thư','bí thư','phó trưởng công an','trưởng công an','chỉ huy trưởng quân sự','chỉ huy trưởng','trưởng trạm y tế','trạm trưởng','hiệu trưởng','phó giám đốc','giám đốc','chánh văn phòng','kế toán trưởng','công chức địa chính','công chức tư pháp','chủ nhiệm HTX','trưởng ban','trưởng thôn','trưởng ấp','trưởng xóm','trưởng bản'])}(?:[ \\t]+(?:UBND|HĐND|MTTQ|Đảng[ \\t]+ủy|đảng[ \\t]+ủy|Công[ \\t]+an|công[ \\t]+an|Hội[ \\t]+\\p{L}+(?:[ \\t]+\\p{L}+)?|trường|Trường))?[ \\t]+${alt(['thị trấn','xã','phường','thôn','xóm','ấp','bản','huyện','quận'])}(?:[ \\t]+${CAP}){0,3}`),
   R('org',`(?<!\\p{L})${alt(['công ty','doanh nghiệp tư nhân','doanh nghiệp','DNTN','hợp tác xã','HTX','tập đoàn','cửa hàng','nhà hàng','khách sạn','xưởng'])}(?:[ \\t]+(?:\\p{Lu}[\\p{L}&.\\-]*|${alt(['TNHH','cổ phần','một thành viên','MTV','xây dựng','thương mại','dịch vụ','đầu tư','phát triển','sản xuất','công nghệ','kỹ thuật','vận tải','tư vấn','thiết kế','môi trường','nông nghiệp','xuất nhập khẩu','và','dựng','mại','vụ','tư','triển','xuất','nghệ','thuật','tải','vấn','kế','trường','nghiệp','khẩu','phần','viên','thành','một','nhập','phẩm','thực','dụng','chế','biến','bất','động','sản','khí','điện','tử','may','mặc','liệu','vật'])}|\\d+))+`),
-  R('place',`(?<!\\p{L})(?<!cơ )${alt(['tổ dân phố','khu phố','thôn','xóm','ấp','bản','buôn','làng','khối','tổ','khu','đội'])}(?:[ ]+|[ ]*\\n[ ]*)(?!${alt(['kinh doanh','kỹ thuật','hành chính','văn phòng','nhân sự','kế toán','bảo vệ','vận hành','chăm sóc','telesales','trực','giám sát','sản xuất','dự án'])}(?!\\p{L}))(?:\\d+[A-Za-z]?(?![\\p{L}\\d])|${CAP}(?:[ \\t]+${CAP}){0,2})`),
+  R('place',`(?<!\\p{L})(?<!cơ |phiên |biên |văn |tài |kịch |ấn |nguyên |xuất )${alt(['tổ dân phố','khu phố','thôn','xóm','ấp','bản','buôn','làng','khối','tổ','khu','đội'])}(?:[ ]+|[ ]*\\n[ ]*)(?!${alt(['kinh doanh','kỹ thuật','hành chính','văn phòng','nhân sự','kế toán','bảo vệ','vận hành','chăm sóc','telesales','trực','giám sát','sản xuất','dự án'])}(?!\\p{L}))(?:\\d+[A-Za-z]?(?![\\p{L}\\d]|[.,]\\d)(?![ ]*(?:người|bạn|nhân viên|đtv|em|anh|chị|thành viên|chiếc|cái|máy|đội|tổ|ca|giờ|ngày|tháng|lần|%)(?!\\p{L}))|${CAP}(?:[ \\t]+${CAP}){0,2})`),
   R('admin',`(?<!\\p{L})${alt(['thành phố','thị trấn','thị xã','xã','phường','huyện','quận','tỉnh'])}[ \\t]+${NAME}`),
   R('addr',`(?<!\\p{L})${alt(['số nhà'])}[ \\t]*\\d+[A-Za-z0-9/]*(?:[ \\t]*,?[ \\t]*${alt(['ngõ','ngách','hẻm','kiệt','đường','phố'])}[ \\t]+[^,.;\\n]{1,40})?`),
   R('addr',`(?<![\\p{L}\\d])(?:${ci('số')}[ \\t]*)?\\d+[A-Za-z]?(?:/\\d+)*[ \\t]*,?[ \\t]*${alt(['ngõ','ngách','hẻm','kiệt','đường','phố'])}[ \\t]+[^,.;\\n]{1,40}`),
   R('addr',`(?<!\\p{L})${alt(['ngõ','ngách','hẻm','kiệt'])}[ \\t]+\\d+[A-Za-z0-9/]*`),
-  R('addr',`(?<![\\p{L}\\d/])\\d+[A-Za-z]?(?:/\\d+[A-Za-z]?)+[ \\t]+${NAME}`),
+  R('addr',`(?<![\\p{L}\\d/])\\d+[A-Za-z]?(?:/\\d+[A-Za-z]?)+[ ]+${CAP}(?:[ ]+(?![PQF]\\d)${CAP}){0,3}`),
   R('land',`(?<!\\p{L})${alt(['thửa đất số','thửa đất','thửa số','thửa'])}[ \\t]*:?[ \\t]*\\d+`),
   R('land',`(?<!\\p{L})${alt(['tờ bản đồ số','tờ bản đồ'])}[ \\t]*:?[ \\t]*\\d+`),
   R('land',`(?<!\\p{L})${alt(['giấy chứng nhận quyền sử dụng đất số','giấy chứng nhận số','giấy chứng nhận','GCN số','GCN','sổ đỏ số','sổ hồng số','sổ đỏ','sổ hồng'])}[ \\t]*:?[ \\t]*([A-Z]{1,3}[ \\t]?\\d{3,})`,1),
@@ -687,7 +690,7 @@ const RULES=[
   R('cccd',`(?<![\\d.])0\\d{2}[ .\\-]\\d{3}[ .\\-]\\d{3}[ .\\-]\\d{3}(?![\\d])`),
   R('cccd',`(?<!\\d)0\\d{11}(?!\\d)`),
   R('cccd',`(?<![\\p{L}\\d])[A-Z]{2}[ ]?\\d[ ]?\\d{2}[ ]?\\d{10}(?![\\d])`),
-  R('phone',`(?<![\\d+])(?:\\(?\\+?84\\)?[ .\\-]*(?:\\(0\\))?|\\(?0)[35789]\\d(?:\\)?[ .\\-]{0,2}\\d){7}(?!\\d)`),
+  R('phone',`(?<![\\d+])(?:\\(?\\+?84\\)?[ .\\-]*(?:\\(0\\))?|\\(?0)(?<!ngày [ ]?0)(?!\\d[ .\\-/]\\d{1,2}[ .\\-/](?:19|20)\\d{2}(?!\\d))[ .\\-]{0,3}[35789](?:\\)?[ .\\-]{0,3}\\d){8}(?!\\d)`),
   R('phone',`(?<!\\d)02\\d(?:[ .\\-]?\\d){8}(?!\\d)`),
   R('phone',`\\(0\\d{2,3}\\)[ .]?\\d{3,4}[ .]?\\d{3,4}(?!\\d)`),
   R('hoso',`(?<!\\p{L})${alt(['mã số hồ sơ','mã hồ sơ','số hồ sơ','số biên nhận','mã biên nhận','mã tra cứu'])}[ \\t]*:?[ \\t]*([A-Za-z0-9][A-Za-z0-9.\\-/]{5,}[A-Za-z0-9])`,1),
@@ -712,6 +715,182 @@ const inferType=t=>{t=t.trim();
   if(/\d/.test(t)&&!/\p{Ll}{3,}/u.test(t))return 'num';
   return 'custom'};
 
+const BIGNA=new Set([...BIGRAM].map(b=>na(b)));
+// ---- v4: names and numbers written loosely (chat, notes, exports)
+const GIVEN_X=['Anh','Tuan'];const GIVEN_A='An Ánh Ân Bích Bảo Bình Châu Chi Cúc Cường Diễm Diệp Diệu Dung Dũng Duy Duyên Dương Đào Đạt Đăng Điệp Đông Đức Giang Hà Hạnh Hảo Hằng Hân Hậu Hiền Hiếu Hiệp Hoa Hòa Hoài Hoan Hoàng Hồng Huệ Hùng Huy Huyền Hưng Hương Hường Khánh Khang Khoa Khôi Kiên Kiệt Kiều Lam Lan Lâm Liên Liễu Linh Loan Long Lộc Luân Ly Mai Mạnh Minh My Mỹ Nam Nga Ngân Nghĩa Ngọc Nguyên Nguyệt Nhàn Nhân Nhật Nhi Như Nhung Oanh Phát Phong Phú Phúc Phước Phương Phượng Quân Quang Quốc Quý Quyên Quyết Quỳnh Sang Sáng Sơn Sương Tài Tâm Tân Thái Thanh Thành Thảo Thắm Thắng Thi Thiện Thịnh Thoa Thơ Thơm Thu Thùy Thủy Thúy Thư Thương Thy Tiên Tiến Tín Toàn Trang Trâm Trân Trí Trinh Trọng Trung Trúc Trường Tú Tuấn Tùng Tuyền Tuyết Uyên Vân Vi Việt Vinh Vũ Vương Vy Xuân Yên Yến Ý'.split(' ');
+const GIVEN=new Set([...GIVEN_A,...GIVEN_A.map(na)]);
+const SOLO_NO=new Set('Mai Thu Xuân Đạt Thành Bảo Tài Toàn Trung Hậu An Bình Đông Thi Như Phát Quyết Sáng Sang Ý Yên Hảo Nhân Tiến Tân Trọng Quý Trường Phú Chi Vi Hoàn Thương Thường Quốc Quang Dương Châu Liên Hoa Phong Hà Do Thanh Nam Minh Cuong Tai Tien Trong Bao Tan Quy Truong Phu Nhu Phat Quyet Hau Dat Dong Binh Lien Nhan Thuong Duong Hao Yen Trang'.split(' '));
+const LOWG='lan hùng tuấn dũng cường trang hương hằng nga thảo linh vy hạnh phúc huyền nhung oanh quỳnh trâm trinh tú uyên loan diễm duyên giang hiếu khang khoa kiên lâm long mai nam nhi quân sơn thắng thịnh thúy thủy thùy tiên trúc tùng việt vinh vân yến hoa hà ngân ngọc phương phượng my đức huy hưng khánh hiền hân đạt tài'.split(' ');
+const LOWNEXT=new Set(['kiên nhẫn','kiên quyết','trang trí','trang điểm','tài xế','tài trợ','mai sẽ','mai em','mai anh','mai chị','mai đi','mai nghỉ','mai mới','hà nội','đức tin','phúc lợi','thủy điện','khoa học','hoa hồng','đạt kpi','đạt chỉ','đạt mức','đạt trên','đạt đủ','đạt loại','mai làm','mai xin','mai có','mai là','ngân hàng','nam nữ','tài khoản','tài liệu']);
+const FOLLOW=new Set('nghi xin di da lam co bi gui o va thi la nhan den ve tu doi truc bao chua khong dang se nho cho noi duoc hom ngay thang ca cung voi tai phong to kho nop ky sinh ben cua trong khi nay tra goi tre off ok het con mot vao ra moi vua roi can phai chuyen dong cham quen thieu du sai bang so ma'.split(' '));
+const PAIR1=new Set('thu ngoc minh thanh kim hong phuong bao my hoai thuy dieu khanh quynh bich cam tuyet xuan mai lan gia nhat hoang tuan duc quoc cong trung tien hai dang huu anh tu ha'.split(' '));
+const BADG=new Set('van hanh,van phong,van ban,van chuyen,van tai,van hoa,van dong,van de,van thu,van minh,van con,van chua,van khong,van dang,van lam,van di,van duoc,van co,van la,van se,van bi,van hoc,van nghe,van kien,van bang,van mieu,van xin,van gui,van thieu,van du,thi cong,thi truong,thi hanh,thi diem,thi tuyen,thi dua,thi xa,thi tran,thi sat,thi dau,thi phan,thi phai,thi khong,thi se,thi co,thi duoc,thi bi,thi cu,thi nghiem,thi luc,thi thu,thi moi,thi em,thi anh,thi chi,thi dan'.split(','));
+const FIRST1=new Set('Siêu Đô Nhân Hội Ngữ Chợ Phòng Bộ Môn Luận Công Ban Sở Viện Khoa Trường Nền Nhà Khách Dự Tạp Bản Kỳ Cuộc Phong Khu Quy Ngành Tiếng Sieu Do Tu Bai Ky Hoi Cuoc Thuc Cau Nhan Phong Cong Nha Cho Khu Ban Can Con Dich Du Khoa Mon Nganh Nen Hom Neu Khi Ho Toi Em Vi Lam Va Ma Gio Mai Nay'.split(' '));
+const STRONG='nguyễn trần lê phạm hoàng huỳnh phan vũ võ đặng bùi đỗ ngô đinh trịnh trương'.split(' '),STRONGU='nguyen tran pham huynh bui khuu quach trieu trinh'.split(' ');
+const LSUR=[...new Set([...SUR.filter(x=>/[^\x00-\x7f]/.test(x)||['Mai','Chu','Cao','La','Kha'].includes(x)).map(x=>x.toLowerCase()),...'nguyen tran pham huynh hoang le vu vo bui ngo duong dinh trinh truong doan dang do ho ly phan khuu lieu quach trieu luu ton cu tang'.split(' ')])];
+const GLUE=SUR.filter(x=>x.length>1&&!RISKY.has(x)),GLUEU='nguyen tran le pham hoang huynh phan vu vo dang bui do ho ngo duong ly dinh trinh truong doan luu trieu khuu lieu quach'.split(' ');
+const BANKS='Vietcombank|VietinBank|Techcombank|Agribank|Sacombank|Eximbank|MB ?Bank|VP ?Bank|TP ?Bank|HD ?Bank|SeA ?Bank|LP ?Bank|VCB|TCB|BIDV|ACB|MB|VIB|CTG|SHB|OCB|MSB|SCB|ngân hàng \\p{Lu}[\\p{L}]*';
+const DGT='không|khong|một|mot|mốt|hai|ba|bốn|bon|tư|năm|nam|lăm|sáu|sau|bảy|bay|bẩy|tám|tam|chín|chin|linh|lẻ';
+const VERB='nghỉ|nghi|xin|đổi|doi|trực|truc|bị|đi|di|làm|lam|gửi|gui|báo|bao|nói|noi|chưa|chua|đã|da|vẫn|không|khong|sẽ|se|nộp|nop|off|ok|về|vào|vao|quên|quen|đến|trễ|tre|muộn|bận|ơi|oi|nhé|thay|nhờ|ốm|vắng|vang|ở lại|có phép|xem|gọi|goi|nhận|nhan|chấm|cham|biết|biet|thấy|hỏi|hoi|nhắc|nhac|dặn|tới|mới|vừa|rồi|roi|giúp|giup|cần|muốn';
+const FOREIGN='John|David|Michael|James|Robert|William|Richard|Thomas|Daniel|Peter|Paul|Mark|George|Kevin|Brian|Steven|Andrew|Alex|Chris|Christopher|Matthew|Anthony|Jack|Henry|Eric|Jason|Ryan|Mary|Anna|Emma|Emily|Linda|Lisa|Sarah|Jennifer|Jessica|Maria|Kate|Lucy|Alice|Susan|Nancy|Tony|Jenny|Kelly|Amy|Helen|Rose';
+const GIVENL=new Set([...GIVEN].map(g=>g.toLowerCase())),MIDNA=new Set(MID.map(na));
+const x=(s,f='gu')=>new RegExp(s,f);
+const LB=String.raw`(?<![\p{L}\d])`,LE=String.raw`(?![\p{L}\d])`,CP=String.raw`\p{Lu}\p{Ll}+`;
+const GV=[...GIVEN].sort((a,b)=>b.length-a.length).join('|');
+const XR={
+  low:x(LB+`(${LSUR.join('|')})[ ]+(${[...new Set([...MID,...MID.map(na)])].join('|')})[ ]+(\\p{L}+)(?:[ ]+(\\p{L}+))?(?!\\p{L})`,'giu'),
+  honlow:x(LB+`(?:anh|chị|cô|chú|bé|bạn|sếp|em|dì|cậu)[ ]+(${LOWG.join('|')})${LE}(?:[ ]+(\\p{L}+))?`,'gud'),
+  list:x(LB+String.raw`(?<!\.)\p{L}+(?:(?:[ ]*[,+&/;][ ]*|[ ]+(?:và|va|với|-)[ ]+)\p{L}+)+${LE}(?![ ]\p{Lu}\p{Ll})`),
+  label:x(String.raw`(?<!\p{L})(?:trực|truc|sáng|chiều|tối|đêm|nghỉ|vắng|trễ|phụ trách|làm|gửi|cc|duyệt|nhận|giao|thay|phép|ốm|off|tên|leader|tl|trưởng nhóm|trưởng ca)[ ]*:[ ]*(${GV})${LE}`,'gud'),
+  verb:x(String.raw`(?<!\p{Lu}\p{L}*[ ])${LB}(${GV})[ ]+(?:${VERB})(?!\p{L})`,'gud'),
+  verb2:x(String.raw`(?<!\p{Lu}\p{L}*[ ])${LB}(${GV})[ ]+(?:xin|gửi|nộp|báo|nói|quên|nhờ|chưa chấm|chưa nộp|trực thay|đi trễ|về sớm|nghỉ ốm|nghỉ phép|bị ốm|ơi)(?!\p{L})`,'gud'),
+  tk:x(String.raw`(?<!\p{L})(?:số |so )?(?:tk|stk|tài khoản|tai khoan)(?: số| so)?[ ]*[:\-]?[ ]*(?!\d{1,3}(?:[.,]\d{3})+(?![\d.]))(\d(?:[ .\-]?\d){6,18})(?![\d.,]*[ ]*(?:đ|đồng|vnđ|vnd|tr|k|%))`,'giud'),
+  ctx:x(String.raw`(?<!\p{L})(?:[Nn]hân viên|[Tt]rưởng (?:nhóm|ca|phòng)|[Qq]uản lý|[Ll]eader|ĐTV|[Tt]ổ trưởng|của|với|cho|gặp|nhờ|nho|nhắc|gọi|hỏi|bởi|do|và)[ ]+(${GV})${LE}(?![ ]\p{Lu})`,'gud'),
+  nick:x(LB+`(?:Cu|Tí|Tèo|Cún|Ku|Bé|Mít|Bống)[ ]${CP}${LE}`),
+  sex:x(LB+String.raw`(${CP}),[ ]*(?:nam|nữ)[ ]*,`,'gud'),
+  ace:x(LB+`[ACEace]\\.?[ ]?(${GV})${LE}`,'gud'),
+  ini:x(String.raw`(?<![\p{L}\d.])(?:(?:Ng|Ngô|Tr|Ph|Đ|H|L|N|T|V|P|B|D|C|M)\.[ ]?(?:[VTMNHQĐKXAL]\.[ ]?)+\p{Lu}\p{Ll}*|(?:Ng|Ph)\.[ ]?${CP}(?:[ ]${CP})?)${LE}`),
+  glued:x(LB+`(?:${GLUE.join('|')})(?:\\p{Lu}\\p{Ll}+){1,3}${LE}`),
+  dotted:x(LB+`(?:${SUR.filter(s=>s.length>1).join('|')})(?:[._\\-]\\p{Lu}\\p{Ll}+){2,3}${LE}`),
+  slug:x(String.raw`(?<![A-Za-z\d])(?:${GLUEU.join('|')})[-_.]?(?:van|thi)[-_.]?[a-z]{2,10}(?:[-_][a-z]{2,8})?(?![A-Za-z])`),
+  slug2:x(String.raw`(?<![A-Za-z\d])(?:${GLUEU.join('|')})[-_.]([a-z]{2,8})[-_.]([a-z]{2,8})(?![A-Za-z])`),
+  user:x(String.raw`(?<![A-Za-z\d.@])(?:${[...new Set([...GIVEN_X,...GIVEN_A].map(g=>na(g).toLowerCase()).filter(g=>g.length>2))].sort((a,b)=>b.length-a.length).join('|')})(?:[nltphvdbcm](?!h)[vtmnqkhl][vtmnqkahl]?)\d{0,4}(?:\.[a-z]{2,4})?(?![A-Za-z\d@])`),
+  handle:x(String.raw`(?<![\w.\x60])@(?!all\b|media\b|here\b|channel\b)([a-z][\w.]{2,30}\w)`,'gud'),
+  users:x(String.raw`[\\/](?:Users|home)[\\/]([^\\/\s]+)`,'gud'),
+  spaced:x(String.raw`(?<!\p{L})\p{Lu}(?:[ ]{1,4}\p{Lu}(?!\p{L})){4,}`),
+  mid:x(LB+String.raw`(\p{Lu}\p{L}+)[ ]+(Văn|Thị|Van|Thi|VĂN|THỊ|VAN|THI)[ ]+(\p{Lu}\p{L}*)(?:[ ]+(\p{Lu}\p{L}*))?${LE}`),
+  foreign:x(LB+String.raw`(?:(?:${FOREIGN})(?:[ ]${CP}){1,2}|(?:Mr|Mrs|Ms|Miss)\.?[ ]${CP}(?:[ ]${CP}){0,2}|(?:Kim|Park|Lee|Choi|Jung|Kang|Cho|Yoon|Jang|Lim|Shin|Han|Oh|Seo|Kwon)[ ]${CP}-\p{L}\p{Ll}+)${LE}`),
+  rev:x(LB+String.raw`${CP}(?:[ ]${CP})?[ ](?:Nguyễn|Nguyen|Trần|Tran|Phạm|Pham|Huỳnh|Huynh)(?=[ ]*(?:[,;.)\n:]|$))|${LB}${CP},[ ]?(?:${SUR.filter(s=>s.length>1).join('|')})[ ](?:Văn|Thị|Van|Thi)(?![ ]?\p{L})`),
+  chat:x(String.raw`^[ ]*((?:\p{Lu}[\p{L}'’]*|\p{Ll}{2,8})(?:[ ]\p{Lu}[\p{L}'’]*){0,4})[ ]*[,\-]?[ ]*[(\[]?\d{1,2}[:h]\d{2}(?::\d{2})?[)\]]?[ ]*(?::|$|[AP]M)`,'gmud'),
+  chat2:x(String.raw`^[ ]*[(\[]?(?:\d{1,2}[/.\-]\d{1,2}(?:[/.\-]\d{2,4})?,?[ ]*)?\d{1,2}[:h]\d{2}(?::\d{2})?(?:[ ]\d{1,2}[/.\-]\d{1,2}(?:[/.\-]\d{2,4})?)?[)\]]?[ ]*[\-]?[ ]*(\p{L}[\p{L}'’]*(?:[ ]\p{L}[\p{L}'’]*){0,4})[ ]*:`,'gmud'),
+  chat3:x(`^[ ]*(${GV})[ ]*:(?=[ ])`,'gmud'),
+  soloLine:x(String.raw`^[ ]*(?:[-•*+]|\d{1,3}[.)])?[ ]*(${GV})[ ]*$`,'gmud'),
+  named:x(String.raw`(?<!\p{L})(?:họ (?:và |& ?)?tên|ho (?:va )?ten|tên nhân viên|ten nhan vien|tên đầy đủ|nhân viên|người (?:trực|gửi|nhận|lập|ký|thay|vi phạm))[ \t]*:[ \t]*(\p{L}[\p{L}.'’]*(?:[ ]\p{L}[\p{L}.'’]*){0,5}?)(?=[ ]*(?:[,;()\n\t\-–/|]|$|\.(?:\s|$))|[ ]{2,})`,'gimud'),
+  codeName:x(String.raw`${LB}([A-ZĐ]{2,6}\d{2,8})[ ]?[-_–(:]?[ ]?(?=(?:${SUR.filter(s=>s.length>1).join('|')})[ ._]?\p{Lu})`,'gud'),
+  nv:x(String.raw`${LB}(?:M?NV|MSNV|ĐTV|DTV|CTV|TTS)[-_ ]?\d{3,8}${LE}`),
+  phOI:x(String.raw`${LB}(?=[\dOoIl]*[OoIl])[0Oo][35789][\dOoIl]{8}${LE}`),
+  phWord:x(String.raw`(?<!\p{L})(?:${DGT})(?:[ ,.\-]+(?:${DGT})){8,11}(?!\p{L})`,'giu'),
+  mailAt:x(String.raw`[A-Za-z0-9][\w.+\-]*[ ]?(?:\(at\)|\[at\]|\{at\}|@|\(@\)|[ ]a còng[ ])[ ]?[A-Za-z0-9\-]+(?:(?:\.|[ ]?(?:\(dot\)|\[dot\]|\{dot\}|chấm)[ ]?)[A-Za-z]{2,})+`,'giu'),
+  cccdNL:x(String.raw`(?:CCCD|CMND|căn cước|định danh)[^\d\n]{0,20}(\d(?:[ .\-]{0,2}\n?[ ]?\d){11})(?!\d)`,'giud'),
+  pass:x(String.raw`(?:${LB}(?:HC|passport|hộ chiếu)[ ]*(?:số)?[ :]*)([A-Z]\d{7,8})(?!\d)|${LB}([BCKNP]\d{7})${LE}`,'gud'),
+  stkBank:x(String.raw`(?<!\p{L})(?:${BANKS})(?!\p{L})[ ]*(?:-|:|số)?[ ]*(?!\d{1,3}(?:[.,]\d{3})+(?!\d))(\d(?:[ .\-]?\d){5,18})(?![\d.,]*[ ]*(?:đ|đồng|vnđ|vnd|tr|k|%))`,'giud'),
+  bankStk:x(String.raw`(?<![\d.,])(\d(?:[ ]?\d){7,18})[ ]*[-,(]?[ ]*(?:${BANKS})(?!\p{L})`,'giud'),
+  plate:x(String.raw`${LB}\d{2}-?[A-Z][A-Z0-9]?(?:[ ]?-[ ]?|[ ])?\d{3}\.\d{2}(?!\d)|${LB}\d{2}-?[A-Z]\d-?[ ]?\d{4}(?![\d.])`),
+  addrQ:x(String.raw`(?<![\p{L}\d/.,])\d{1,4}[A-Za-z]?(?:/\d+[A-Za-z]?)*[ ]+(?:đường[ ]|Đường[ ])?(?:(?!(?:P|Q|F|KP|TP)\.?[ ]?\d)\p{Lu}[\p{L}.]*[ ]?){1,5},?[ ]*(?:(?:P|Q|F|H|KP|TP|phường|quận|huyện|xã)\.?[ ]?(?:\d{1,2}(?!\d)|${CP}(?:[ ]${CP}){0,2})(?:,?[ ]*))+(?:${CP}(?:[ ]${CP}){0,2})?`),
+  addrO:x(String.raw`(?<!\p{L})(?:ở|trọ|nhà)[ ]+(?:tại[ ]|số[ ])?(\d{1,4}[A-Za-z]?(?:/\d+[A-Za-z]?)*[ ]+${CP}(?:[ ]${CP}){1,3})`,'gud'),
+  flat:x(String.raw`(?<!\p{L})(?:căn(?: hộ)?(?: số)?[ ]+(?:[A-Z]{1,2}[ .\-]?)?\d{2,5}(?:[.\-]\d+)*(?![\d%])|phòng[ ]+(?:[A-Z][ .\-]?)?\d{3,4}(?=[ ,]*(?:KTX|ktx|ký túc|chung cư|block|tòa|nhà|lầu|tầng))|(?:chung cư|Chung cư|CC|ktx|KTX|ký túc xá|tòa nhà)[ ]+${CP}(?:[ ]${CP}){0,3}|(?:block|Block|tòa|Tòa|KTX khu|khu)[ ]+[A-Z]\d?${LE})`),
+  sn:x(String.raw`(?<![\p{L}/])(?:sn|s/n|ns|n/s|SN|NS)[ .:]*((?:19|20)?\d{2})(?![\d/])(?![ ]+\p{Lu})`,'gud'),
+  sinh:x(String.raw`(?<!\p{L})sinh[ ]+(?:ngày[ ]+|vào[ ]+)?((?:ngày|mùng|mồng|mung|mong)[ ]+\d{1,2}[ ]+(?:tháng|thang)[ ]+\d{1,2}(?:[ ]+(?:năm|nam)[ ]+\d{4})?)`,'giud'),
+  bareDob:x(String.raw`(?<!ngày[ ])(?<![\d/.\-])\d{1,2}([/.\-])\d{1,2}\1(?:19[4-9]\d|200\d)(?![\d/\-])|(?<![\d/.\-])(?:19[4-9]\d|200\d)-\d{2}-\d{2}(?!\d)`),
+  sexDob:x(String.raw`(?<!\p{L})(?:nam|nữ)[ ,]+(\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4})(?!\d)`,'giud'),
+  ill:x(String.raw`(?<!\p{L})(?:(?:có |đang |mang )?bầu(?: \d{1,2} (?:tháng|tuần))?|sinh đôi|(?<!tam )ung thu(?! tien)|hoa tri(?= |[.,]|$)|xa tri|tam than(?! the)|tram cam|tieu duong|dai thao duong|dong kinh|dot quy|suy than|chay than|khuyet tat|mang thai|co thai(?! do)|say thai|pha thai|viem gan [BbCc]|dang bau|co bau)(?!\p{L})`,'giu'),
+};
+const SEASON=new Set(['Xuân','Hạ','Hè','Thu','Đông','Xuan','Dong','Hồng','Vàng','Lam','Sáng','Sang','Kinh','Hoa']);
+const each=(re,text,fn)=>{re.lastIndex=0;let m;while((m=re.exec(text))){if(!m[0]){re.lastIndex++;continue}fn(m,m.index,m.index+m[0].length)}};
+function extra(text,push){
+  const P=(s,e)=>push('person',s,e),g1=(re,ty,ok)=>each(re,text,m=>{const i=m.indices[1]||m.indices[2];if(i&&(!ok||ok(m,i)))push(ty,i[0],i[1])});
+  each(XR.low,text,(m,s)=>{
+    const [,a,b,c,d]=m;if([a,b,c].every(w=>/^\p{Lu}/u.test(w)))return;
+    const la=a.toLowerCase(),nb=na(b).toLowerCase(),nc=na(c).toLowerCase(),vt=nb==='van'||nb==='thi',strong=STRONG.includes(la)||STRONGU.includes(la);
+    if(!vt&&(!strong&&(/^(mã|ma|từ|tu|lại|lai|la|y|nay|vi|thân|than|be|to|ta|vang|cam|là)$/.test(la)||!GIVENL.has(c.toLowerCase()))||BIGNA.has(nb+' '+nc)||!strong&&BIGNA.has(na(la)+' '+nb)))return;
+    if(vt&&/^[\x00-\x7f]+$/.test(b)&&!STRONGU.includes(la)&&BADG.has(nb+' '+nc))return;
+    if(vt&&!strong&&BADG.has(nb+' '+nc))return;
+    if(/(?:khu|các|cac|tài|tai)[ ]$/iu.test(text.slice(Math.max(0,s-5),s)))return;
+    if(adminBefore(text.slice(Math.max(0,s-40),s)))return;
+    let e=s+m[0].length;if(d&&!(PAIR1.has(nc)&&!FOLLOW.has(na(d).toLowerCase())&&/^\p{Lu}/u.test(d)===/^\p{Lu}/u.test(c)))e-=m[0].match(/[ ]+\p{L}+$/u)[0].length;
+    P(s,e)});
+  g1(XR.honlow,'person',m=>!m[2]||!BIGRAM.has(m[1]+' '+m[2])&&!LOWNEXT.has(m[1]+' '+m[2].toLowerCase()));
+  each(XR.list,text,(m,s)=>{
+    const it=[...m[0].matchAll(/\p{L}+/gu)].filter(w=>!/^(và|va|với)$/.test(w[0]));if(it.length<2)return;
+    const cap=it.filter(w=>/^\p{Lu}/u.test(w[0]));
+    if(cap.length===it.length){const n=it.filter(w=>GIVEN.has(w[0])).length;if(n<2||n/it.length<.6||it.every(w=>SEASON.has(w[0])))return;it.forEach(w=>{if(!STOP.has(w[0])||GIVEN.has(w[0]))P(s+w.index,s+w.index+w[0].length)})}
+    else if(!cap.length&&it.length>2&&it.every(w=>LOWG.includes(w[0])))it.forEach(w=>P(s+w.index,s+w.index+w[0].length));
+  });
+  g1(XR.label,'person');
+  const solo=m=>!SOLO_NO.has(m[1])&&!/(?:tiếng|người|trang)[ ]$/iu.test(text.slice(Math.max(0,(m.indices[1]||[0])[0]-8),(m.indices[1]||[0])[0]));
+  g1(XR.verb,'person',solo);g1(XR.verb2,'person');g1(XR.ctx,'person',solo);each(XR.nick,text,(m,s,e)=>P(s,e));g1(XR.sex,'person',m=>!STOP.has(m[1]));
+  g1(XR.ace,'person',(m,i)=>!/^\p{Lu}/u.test((text.slice(i[1],i[1]+3).match(/^[ ](\p{L})/u)||[])[1]||'')&&!/(?:loại|hạng|khu|block|tòa|lớp|gan|nhóm|ca|điểm|vitamin)[ ]$/iu.test(text.slice(Math.max(0,m.index-9),m.index)));
+  each(XR.ini,text,(m,s,e)=>{if(!/^(?:T\.P|H\.C|C\.T|T\.T\.[ ]?H|B\.H)/.test(m[0]))P(s,e)});
+  each(XR.glued,text,(m,s,e)=>P(s,e));each(XR.dotted,text,(m,s,e)=>{if(!/^H[oồ].Ch[ií].Minh$/.test(m[0]))P(s,e)});
+  each(XR.slug,text,(m,s,e)=>{if(!BADG.has((m[0].match(/(van|thi)[-_.]?[a-z]+$/)||[''])[0].replace(/^(van|thi)[-_.]?/,'$1 ')))P(s,e)});
+  each(XR.slug2,text,(m,s,e)=>{if(MIDNA.has(m[1])&&GIVENL.has(m[2])||GIVENL.has(m[1])&&GIVENL.has(m[2]))P(s,e)});
+  each(XR.user,text,(m,s,e)=>push('code',s,e));g1(XR.handle,'code');g1(XR.users,'code',m=>!/^(Public|Default|user|admin)$/i.test(m[1]));
+  each(XR.spaced,text,(m,s,e)=>{const j=na(m[0].replace(/ /g,''));if(j.length<=26&&GLUEU.some(g=>g.length>2&&j.startsWith(g.toUpperCase())))P(s,e)});
+  each(XR.mid,text,(m,s,e)=>{
+    const a=tc(m[1]);if(STOP.has(a)||FIRST1.has(a)||BADG.has(na(m[2]+' '+m[3]).toLowerCase()))return;
+    if(adminBefore(text.slice(Math.max(0,s-40),s)))return;
+    if(m[4]&&(STOP.has(tc(m[4]))||!PAIR1.has(na(m[3]).toLowerCase())))e-=m[0].match(/[ ]+\p{L}+$/u)[0].length;P(s,e)});
+  each(XR.foreign,text,(m,s,e)=>P(s,e));
+  each(XR.rev,text,(m,s,e)=>{if(!STOP.has(m[0].split(/[ ,]/)[0])&&!adminBefore(text.slice(Math.max(0,s-40),s)))P(s,e)});
+  const nm=m=>{const w=m[1].split(' ');return !NOT_NAMES.has(norm(w.slice(0,2).join(' ')))&&!(STOP.has(w[0])&&w[0]!=='Trung')&&!/^(ca|từ|lúc|đến|tới|vào|sáng|chiều|tối|họp|trưa|giờ|start|end|time|update|note)$/i.test(w[0])};
+  g1(XR.chat,'person',nm);g1(XR.chat2,'person',nm);g1(XR.chat3,'person',m=>!SEASON.has(m[1])&&m[1]!=='Chi'&&m[1]!=='Thi'&&m[1]!=='Phát');
+  {const hit=[];each(XR.soloLine,text,m=>hit.push(m.indices[1]));if(hit.length>1)hit.forEach(i=>P(i[0],i[1]))}
+  g1(XR.named,'person',m=>(/^(họ|ho|tên|ten) /i.test(m[0].trim())||m[1].split(' ').every(w=>/^\p{Lu}/u.test(w))&&!STOP.has(m[1].split(' ')[0])||LSUR.includes(m[1].split(' ')[0].toLowerCase())&&m[1].includes(' '))&&/\p{L}{2}/u.test(m[1])&&!/^(không|chưa|mới|do|có|là|được|phải|cần|theo|ghi|điền|viết|đủ|toàn)\b/iu.test(m[1])&&m[1].length<50);
+  g1(XR.codeName,'code');each(XR.nv,text,(m,s,e)=>push('code',s,e));
+  each(XR.phOI,text,(m,s,e)=>push('phone',s,e));
+  each(XR.phWord,text,(m,s,e)=>push('phone',s,e));each(XR.mailAt,text,(m,s,e)=>push('email',s,e));
+  g1(XR.cccdNL,'cccd');g1(XR.pass,'cccd');g1(XR.stkBank,'stk');g1(XR.tk,'stk');g1(XR.bankStk,'stk');
+  each(XR.plate,text,(m,s,e)=>push('plate',s,e));
+  each(XR.addrQ,text,(m,s,e)=>push('addr',s,s+m[0].replace(/[ ,]+$/,'').length));g1(XR.addrO,'addr');each(XR.flat,text,(m,s,e)=>push('addr',s,e));
+  g1(XR.sn,'dob');g1(XR.sinh,'dob');g1(XR.sexDob,'dob');each(XR.bareDob,text,(m,s,e)=>push('dob',s,e));
+  each(XR.ill,text,(m,s,e)=>push('sens',s,e,{cat:'sức khỏe'}));
+}
+// one pass over the text for any number of known phrases (names, codes), whatever the case
+function phrases(text,list,fn){
+  const full=new Set(),pre=new Set(),T=/[\p{L}\d]+/gu,key=s=>s.toLowerCase().replace(/ +/g,' ');
+  for(const p of list){const k=key(p);const w=[...k.matchAll(T)];if(!w.length)continue;full.add(k.slice(w[0].index,w.at(-1).index+w.at(-1)[0].length));for(const t of w)pre.add(k.slice(w[0].index,t.index+t[0].length))}
+  if(!full.size)return;
+  const tk=[];T.lastIndex=0;let m;while((m=T.exec(text)))tk.push(m.index,m.index+m[0].length);
+  for(let i=0;i<tk.length;i+=2){let k='',best=0,j=i;for(;j<tk.length;j+=2){const gap=j>i?text.slice(tk[j-1],tk[j]):'';if(gap.length>4||/[\n\t]/.test(gap))break;k=key(k+gap+text.slice(tk[j],tk[j+1]));if(!pre.has(k))break;if(full.has(k))best=j+1}
+    if(best){fn(tk[i],tk[best]);i=best-1}}
+}
+// split one line of a table into cells with their offsets; quotes are respected for ; and ,
+function cut(line,d){const out=[];let o=0,q=false;for(let i=0;i<=line.length;i++){const c=line[i];if(c==='"'&&(d===';'||d===','))q=!q;if(i===line.length||c===d&&!q){let a=o,b=i;while(a<b&&/[\s"“”*]/.test(line[a]))a++;while(b>a&&/[\s"“”*]/.test(line[b-1]))b--;out.push({t:line.slice(a,b),o:a});o=i+1}}return out}
+const kindOf=h=>{h=h.replace(/[\s:：*]+$/,'').replace(/^[\s*#\-]+/,'');return !h||h.length>60?null:COLS.find(([re])=>re.test(h))?.[1]||null};
+const EMPTY=/^(không|không có|chưa có|-+|:?-{2,}:?|x|\.|0|n\/a|(tổng )?cộng|tổng( số)?|total|cong|tong cong)$/i;
+function tables(text,push,seen){
+  const lines=text.split('\n'),pos=new Array(lines.length);{let p=0;lines.forEach((l,i)=>{pos[i]=p;p+=l.length+1})}
+  let loose=false;const memo=new Map(),kd=t=>{if(t.length>60||!t)return null;let k=memo.get(t);if(k===undefined){k=kindOf(t);if(memo.size<50000)memo.set(t,k)}return k};
+  const val=(ty0,t,st)=>{ // one cell of a known kind
+    if(!t||EMPTY.test(t))return;const [ty,cat]=ty0.split(':');
+    if(!(ty==='custom'?/\p{L}{2}/u.test(t):ty==='code'?/[\p{L}\d]{2}/u.test(t):ty==='money'?/^[-(]?[\d.,\s]*\d[\d.,\s]*\)?(?:đ|vnđ|vnd|đồng)?$/i.test(t):true))return;
+    if(ty==='custom'&&/[,;+&\/()]| (?:và|va|-) /u.test(t)){ // several people in one cell
+      let a=0;const re=/[,;+&\/()]| (?:và|va|-) |$/gu;let m,op=false;while((m=re.exec(t))){const raw=t.slice(a,m.index),s=raw.trim();const note=op&&/^\p{Ll}/u.test(s)&&!XR.low.test(s);XR.low.lastIndex=0;
+        if(/\p{L}{2}/u.test(s)&&!note){const w=s.replace(/^[\d.\s]+|[\s]+$/g,''),o=st+a+raw.indexOf(w);push('custom',o,o+w.length,{col:true});if(/\p{L}{2}.*\s\p{L}{2}/u.test(w)&&w.length<60)seen.custom.add(w)}
+        if(!m[0])break;op=m[0]==='(';a=m.index+m[0].length}
+      return}
+    if(loose&&(ty==='code'&&!/^(?=.*\d)[\p{L}\d._\-]{2,25}$|^[a-z]+[._][a-z.]+$/u.test(t)||/[`{}]/.test(t)||/^(cccd|phone|stk|mst|dob|plate)$/.test(ty)&&!/\d/.test(t)))return;
+    push(ty,st,st+t.length,cat?{col:true,cat}:{col:true});
+    if(ty==='custom'&&/\p{L}{2}.*\s\p{L}{2}/u.test(t)&&t.length<60||ty==='code'&&t.length>=4&&/[A-Za-z]/.test(t)&&/[\d._]/.test(t))seen[ty].add(t)};
+  // label and value side by side: "Họ tên:<tab>..." or a payslip written downwards
+  const shape=i=>{const l=lines[i];if(l==null)return 0;const d=l.includes('\t')?'\t':/^\s*\|/.test(l)?'|':0;if(!d)return 0;const c=cut(l,d).filter(c=>c.t);return c.length===2&&kd(c[0].t)&&!kd(c[1].t)?1:0};
+  const near=(i,s)=>{let j=i+s,n=0;while(j>=0&&j<lines.length&&n<3){if(lines[j].trim()){if(/^(---|===) /.test(lines[j]))return 0;if(shape(j))return 1;if(cut(lines[j],'\t').filter(c=>c.t).length>2)return 0;n++}j+=s}return 0};
+  let cols=null,wasHead=false,dl='',width=0;
+  for(let i=0;i<lines.length;i++){const line=lines[i];
+    // only a new sheet or document ends a table: department rows and blank rows inside it do not
+    if(/^(---|===) .+ (---|===)$/.test(line)){cols=null;wasHead=false;dl='';continue}
+    let d=line.includes('\t')?'\t':(line.match(/\|/g)||[]).length>1||dl==='|'&&line.includes('|')?'|':'';
+    if(!d&&line.trim()){ // ; and , only when a real header line starts the table
+      if((dl===';'||dl===',')&&cols){if(cut(line,dl).length===width)d=dl;else{cols=null;dl=''}}
+      else for(const c of [';',',']){if(!line.includes(c))continue;const h=cut(line,c),n=cut(lines[i+1]||'',c).length;
+        if(h.length>(c===','?2:1)&&n===h.length&&h.at(-1).t&&!/^\s*[-*•]/.test(line)&&h.every(x=>x.t.length<=25&&x.t.split(' ').length<=5&&!/\d{5,}/.test(x.t))&&h.filter(x=>kd(x.t)).length>=2&&(kd(h[0].t)||/^(stt|tt|no|id|#)\.?$/i.test(h[0].t))){d=c;cols=null;break}}}
+    if(!d){if(dl&&dl!=='\t'){cols=null;dl=''}continue}
+    loose=d!=='\t';
+    if(d!==dl){if(dl)cols=null;dl=d;wasHead=false}
+    const c=cut(line,d);if(c.length<2)continue;
+    if(c.every(x=>!x.t||/^:?-{2,}:?$/.test(x.t)))continue;
+    if(d==='|'&&!cols&&!/^[\s|:\-]*-{2,}[\s|:\-]*$/.test(lines[i+1]||'')&&c.filter(x=>kd(x.t)).length<2&&!c.some(x=>/[:：]$/.test(x.t)))continue;
+    const kinds=c.map(x=>kd(x.t)),full=c.filter(x=>x.t);
+    if(d==='\t'||d==='|'){const colon=c.some((x,k)=>kinds[k]&&/[:：]$/.test(x.t)&&c.slice(k+1).find(y=>y.t)&&!kd(c.slice(k+1).find(y=>y.t).t));
+      if(colon||shape(i)&&(d==='\t'||!/^[\s|:\-]*-{2,}/.test(lines[i+1]||''))&&!(d==='|'&&cols)&&(near(i,1)||near(i,-1)||/\d{5,}/.test(full[1].t))){
+        let first=true;for(let k=0;k<c.length;k++){if(!c[k].t)continue;if(kinds[k]&&(first||/[:：]$/.test(c[k].t))){let n=k+1;while(n<c.length&&!c[n].t)n++;if(n<c.length&&!kinds[n]){val(kinds[k],c[n].t,pos[i]+c[n].o);k=n}}first=false}
+        if(colon||!cols)continue;if(shape(i))continue}}
+    const numeric=c.some(x=>/^[\d.,\s%]*\d[\d.,\s%]*$/.test(x.t)),named=c.some(x=>/^(họ (và |& ?)?tên|ho (va |& ?)?ten)/i.test(x.t));
+    if(!(d==='|'&&cols)&&kinds.some(Boolean)&&c.every(x=>!/\d{5,}/.test(x.t))&&(!cols||named||!numeric&&(wasHead||kinds.filter(Boolean).length>1||full.length===1))){cols=wasHead&&cols?Array.from({length:Math.max(cols.length,kinds.length)},(_,k)=>kinds[k]||cols[k]||null):kinds;wasHead=true;width=c.length;continue}
+    if(cols)c.forEach((x,k)=>{if(cols[k])val(cols[k],x.t,pos[i]+x.o)});
+    wasHead=false}
+}
+
 // find the one place a selected word came from, even after the text was edited around it
 function locate(text,it){
   const re=new RegExp(esc(it.t).split(' ').join('\\s+'),'gu');let m,best=null,bs=-1;
@@ -722,7 +901,12 @@ function locate(text,it){
   return best;
 }
 function countIn(text,t){const pat=/^\p{Lu}/u.test(t)?`(?:${[...new Set([t,t.toUpperCase()])].map(x=>esc(x).split(' ').join('\\s+')).join('|')})`:ci(t).split('[ \\t]+').join('\\s+');return (text.match(new RegExp(`(?<![\\p{L}\\d])${pat}(?![\\p{L}\\d])`,'gu'))||[]).length}
+let scanT=null,scanF=null;
+// reading the text is the slow part: keep it until the text itself changes
 function detect(text,custom=[],manual=[]){
+  if(scanT!==text){scanF=scan(text);scanT=text}
+  return resolve(text,scanF,custom,manual)}
+function scan(text){
   const found=[];
   const push=(type,s,e,extra={})=>{const k=text.indexOf('\t',s);if(k>=0&&k<e){e=k;while(e>s&&text[e-1]===' ')e--}if(e>s)found.push({type,s,e,orig:text.slice(s,e),...extra})};
   for(const r of RULES){
@@ -731,13 +915,15 @@ function detect(text,custom=[],manual=[]){
       if(m[0]==='') {r.re.lastIndex++;continue}
       let [s,e]=r.g?m.indices[r.g]:m.indices[0];
       if(r.type==='person'){
-        const seg=text.slice(s,e),toks=seg.split(/\s+/),seps=seg.match(/\s+/g)||[];let k=0;while(k<toks.length&&!STOP.has(toks[k])&&!STOP.has(tc(toks[k]))){if(k>0&&seps[k-1].includes('\n')&&(k>=3||SURSET.has(tc(toks[k]))))break;k++}
+        const seg=text.slice(s,e),toks=seg.split(/\s+/),seps=seg.match(/\s+/g)||[];let k=0;while(k<toks.length&&!STOP.has(toks[k])&&!STOP.has(tc(toks[k]))){if(k>0&&seps[k-1].includes('\n')&&(k>=3||SURSET.has(tc(toks[k]))&&!(k===1&&toks[0]===tc(toks[0])&&!RISKY.has(toks[0])&&/^(Văn|Thị|Kim|Tôn|Hà|Thái|Mai|Châu)$/.test(toks[k]))))break;k++}
+        if(k===2&&toks.length>2&&/^(văn|thị|van|thi)$/i.test(toks[1])&&!seps[1].includes('\n')&&/^(năm|sáu|chi|nhân|hội|đại|trung|thời|em|chú|thư|số|bộ|nội|dân|ca|tháng|thu|có|do)$/i.test(toks[2]))k=3;
+        if(k===0&&r.g&&/^Ông$/i.test(toks[0])&&toks.length>=3&&!SURSET.has(tc(toks[1])))k=toks.length;
         if(r.noStop)k=toks.length;
         if(k===0&&/^do$/i.test(toks[0])&&toks.length>=3&&/^[\x00-\x7f]+$/.test(seg))k=toks.length;
         if(/^l[ưu][ơo]ng$/i.test(toks[0])&&/(?:bảng|mức|tiền|tổng|tính|phiếu|quỹ|trả|bang|phieu)[ \t]+$/i.test(text.slice(Math.max(0,s-10),s)))continue;
         const keep=toks.slice(0,k);if(!keep.length)continue;
         if(!r.g&&RISKY.has(tc(keep[0]))&&keep.length<3)continue;
-        if(!r.g&&keep.length<2)continue;
+        if(!r.g&&keep.length<2&&!/^K['’]/.test(keep[0]))continue;
         if(NOT_NAMES.has(norm(keep.slice(0,2).join(' ')))||NOT_NAMES.has(norm(keep[0])))continue;
         e=s;for(const t of keep){e=text.indexOf(t,e)+t.length}
         r.re.lastIndex=Math.max(e,m.index+1);
@@ -756,22 +942,9 @@ function detect(text,custom=[],manual=[]){
   }
   for(const r of SENS_RULES){r.re.lastIndex=0;let m;while((m=r.re.exec(text)))push('sens',m.index,m.index+m[0].length,{cat:r.cat})}
   // spreadsheet columns: a header row names what each column holds
+  extra(text,push);
   const seen={custom:new Set(),code:new Set()};
-  {let pos=0,cols=null,wasHead=false;
-   for(const line of text.split('\n')){
-     // only a new sheet or document ends a table: department rows and blank rows inside it do not
-     if(/^(---|===) .+ (---|===)$/.test(line)){cols=null;wasHead=false;pos+=line.length+1;continue}
-     const cells=line.split('\t');
-     if(cells.length<2){pos+=line.length+1;continue}
-     const kinds=cells.map(c=>{const h=c.trim();return h.length>60?null:COLS.find(([re])=>re.test(h))?.[1]||null});
-     const numeric=cells.some(c=>/^[\d.,\s%]*\d[\d.,\s%]*$/.test(c)),named=cells.some(c=>/^(họ (và |& ?)?tên|ho (va |& ?)?ten)/i.test(c.trim()));
-     if(kinds.some(Boolean)&&cells.every(c=>!/\d{5,}/.test(c))&&(!cols||named||!numeric&&(wasHead||kinds.filter(Boolean).length>1||cells.filter(c=>c.trim()).length===1))){cols=wasHead?Array.from({length:Math.max(cols.length,kinds.length)},(_,i)=>kinds[i]||cols[i]||null):kinds;wasHead=true;pos+=line.length+1;continue}
-     if(cols){let o=pos;cells.forEach((c,i)=>{const t=c.trim();if(cols[i]&&t&&!/^(không|không có|chưa có|-|x|\.|0|n\/a)$/i.test(t)){const st=o+c.indexOf(t);const [ty,cat]=cols[i].split(':');
-       if(ty==='custom'?/\p{L}{2}/u.test(t):ty==='code'?/[\p{L}\d]{2}/u.test(t):ty==='money'?/^[-(]?[\d.,\s]*\d[\d.,\s]*\)?(?:đ|vnđ|vnd|đồng)?$/i.test(t):true)push(ty,st,st+t.length,cat?{col:true,cat}:{col:true});
-       if(ty==='custom'&&/\p{L}{2}.*\s\p{L}{2}/u.test(t)&&t.length<60||ty==='code'&&t.length>=4&&/[A-Za-z]/.test(t)&&/[\d._]/.test(t))seen[ty].add(t)}o+=c.length+1})}
-     wasHead=false;
-     pos+=line.length+1;
-   }}
+  tables(text,push,seen);
   // one pass per batch of names (fast on long lists)
   const batches=a=>{const out=[];for(let i=0;i<a.length;i+=300)out.push(a.slice(i,i+300));return out};
   // a 2-word name (risky surname + given name) when that given name is used for a person elsewhere
@@ -780,7 +953,11 @@ function detect(text,custom=[],manual=[]){
      const re=new RegExp(`(?<!\\p{L})(?:${SUR.join('|')}|${SUR.map(x=>x.toUpperCase()).join('|')})(?: +${CAPW}){0,2} +(?:${alts})(?![\\p{L}\\d])`,'gu');let m;
      while((m=re.exec(text)))if(!adminBefore(text.slice(Math.max(0,m.index-40),m.index)))push('person',m.index,m.index+m[0].length)}}
   // a name or a code read from a column is hidden everywhere else too
-  for(const ty of ['custom','code'])for(const part of batches([...seen[ty]])){const re=new RegExp(`(?<![\\p{L}\\d])(?:${part.sort((x,y)=>y.length-x.length).map(x=>esc(x).replace(/ +/g,' +')).join('|')})(?![\\p{L}\\d])`,'giu');let m;while((m=re.exec(text)))push(ty,m.index,m.index+m[0].length)}
+  for(const f of found)if(f.type==='code'&&f.orig.length>=4&&/\d/.test(f.orig)&&/\p{L}/u.test(f.orig))seen.code.add(f.orig);
+  for(const ty of ['custom','code'])phrases(text,seen[ty],(s,e)=>push(ty,s,e));
+  // codes share a prefix: once KSC0456 is known, KSC0999 in a note is a code too
+  {const n=new Map();for(const c of seen.code){const p=c.match(/^([A-ZĐ]{2,6})[-_]?\d{3,}$/);if(p)n.set(p[1],1)}
+   if(n.size&&n.size<30)each(new RegExp(`(?<![\\p{L}\\d])(?:${[...n.keys()].join('|')})[-_]?\\d{3,}(?![\\p{L}\\d])`,'gu'),text,(m,s,e)=>push('code',s,e))}
   // a given name on its own, when the full name appears elsewhere
   // sheet marker lines and column-header rows: words there are titles, not people
   const hdr=[];{const re=/^--- (?:Trang tính: .+|Bảng \d+) ---$/gm;let m;while((m=re.exec(text))){let end=m.index+m[0].length;const h=text.slice(end).match(/^(?:\n[^\t\n]*)*?\n[^\n]*\t[^\n]*/);if(h)end+=h[0].length;hdr.push([m.index,end])}}
@@ -793,6 +970,10 @@ function detect(text,custom=[],manual=[]){
        const prev=(text.slice(Math.max(0,m.index-20),m.index).match(/(\p{L}+)[ \t]+$/u)||[])[1]||'';
        if(/^\p{Lu}/u.test(next)||(/^\p{Lu}/u.test(prev)&&!HONSET.has(prev.toLowerCase())))continue;
        if(!inHdr(m.index))push('person',m.index,m.index+g.length,{bare:true})}}}
+  return found}
+function resolve(text,base,custom,manual){
+  const found=base.map(f=>({...f}));
+  const push=(type,s,e,extra={})=>{if(e>s)found.push({type,s,e,orig:text.slice(s,e),...extra})};
   const list=(arr,typeOf)=>{for(const it of arr){const t=(it.t||'').trim();if(t.length<2)continue;
     const sp=x=>esc(x).split(' ').join('\\s+');
     const pat=/^\p{Lu}/u.test(t)?`(?:${[...new Set([t,t.toUpperCase()])].map(sp).join('|')})`:ci(t).split('[ \\t]+').join('\\s+');
@@ -808,15 +989,13 @@ function detect(text,custom=[],manual=[]){
   // occupancy map: which accepted entity owns each character
   const own=new Int32Array(text.length+1).fill(-1),taken=[];
   const hits=f=>{const h=new Set();for(let i=f.s;i<f.e;i++)if(own[i]>=0)h.add(own[i]);return [...h].map(i=>taken[i]).filter(Boolean)};
-  const take=f=>{const id=taken.length;taken.push(f);for(let i=f.s;i<f.e;i++)own[i]=id};
+  const take=f=>{const id=taken.length;f._id=id;taken.push(f);for(let i=f.s;i<f.e;i++)own[i]=id};
   for(const f of found){if(!hits(f).length)take(f)}
-  for(const f of [...found].sort((a,b)=>(b.e-b.s)-(a.e-a.s))){
-    if(f._t||taken.includes(f)||!T[f.type][2])continue;
+  if(found.some(f=>f.forced))for(const f of found.filter(f=>f._id===undefined&&T[f.type][2]).sort((a,b)=>(b.e-b.s)-(a.e-a.s))){
     const hit=hits(f);
-    if(hit.length&&hit.every(t=>t.forced&&t.s>=f.s&&t.e<=f.e&&(t.e-t.s)<(f.e-f.s))){for(const t of hit){taken[taken.indexOf(t)]=null}take(f)}
+    if(hit.length&&hit.every(t=>t.forced&&t.s>=f.s&&t.e<=f.e&&(t.e-t.s)<(f.e-f.s))){for(const t of hit)taken[t._id]=null;take(f)}
   }
-  for(let i=taken.length-1;i>=0;i--)if(!taken[i])taken.splice(i,1);
-  taken.sort((a,b)=>a.s-b.s);
+  {const k=taken.filter(Boolean);taken.length=0;for(const f of k.sort((a,b)=>a.s-b.s))taken.push(f)}
   for(let i=taken.length-1;i>0;i--){const a=taken[i-1],b=taken[i];
     if(a.type==='sens'&&b.type==='sens'&&a.cat===b.cat&&/^[ \t]*$/.test(text.slice(a.e,b.s))){a.e=b.e;a.orig=text.slice(a.s,a.e);taken.splice(i,1)}}
   for(const f of taken){
@@ -831,9 +1010,9 @@ const newReg=()=>({labels:new Map(),cnt:{},letters:0,info:new Map()});
 function build(text,ents,flip,reg=newReg()){
   const isOn=f=>(f.on!==flip.has(f.key))!==!!f.pinned;
   const people=ents.filter(f=>f.group==='p'); // all detected people, shown or not, so a short name keeps its label
-  const full=[...new Set(people.map(f=>norm(f.orig)))];
+  const tail=new Map();for(const n of new Set(people.map(f=>norm(f.orig)))){const w=n.split(' ');for(const k of [1,2])if(w.length>k){const s=w.slice(-k).join(' ');tail.has(s)?tail.get(s).push(n):tail.set(s,[n])}}
   const canon=k=>{const n=k.split('|')[1];const words=n.split(' ');
-    if(words.length<=2){const hit=full.filter(x=>x!==n&&x.split(' ').length>words.length&&x.endsWith(' '+n));if(hit.length===1)return 'person|'+hit[0]}
+    if(words.length<=2){const hit=tail.get(n)||[];if(hit.length===1)return 'person|'+hit[0]}
     return k.replace(/^custom\|/,'person|')};
   const letter=i=>{let s='';i++;while(i>0){const r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=Math.floor((i-1)/26)}return s};
   const used=new Set();
@@ -897,6 +1076,7 @@ const SKEY='andanh-session',DAY=864e5;
 try{localStorage.removeItem(SKEY)}catch(e){}
 function persist(){try{
   if(!$('src').value&&!$('ai').value){sessionStorage.removeItem(SKEY);return}
+  if($('src').value.length>1.2e6){sessionStorage.removeItem(SKEY);return}
   sessionStorage.setItem(SKEY,JSON.stringify({t:Date.now(),src:$('src').value,ai:$('ai').value,flip:[...flip],pins,manual,reg:{labels:[...reg.labels],cnt:reg.cnt,letters:reg.letters,info:[...reg.info]}}))}catch(e){}}
 function resume(){try{
   const d=JSON.parse(sessionStorage.getItem(SKEY)||'null');if(!d)return false;
@@ -905,7 +1085,7 @@ function resume(){try{
   reg={labels:new Map(d.reg.labels),cnt:d.reg.cnt||{},letters:d.reg.letters||0,info:new Map(d.reg.info)};
   const t=new Date(d.t);$('msg').textContent=`Đã mở lại phiên làm việc lúc ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}. Phiên tự xóa khi đóng thẻ.`;
   return true}catch(e){return false}}
-function fresh(text,note){hist=[];lastSig=null;$('src').value=text;sheetCap=12000;flip=new Set();pins=[];manual=[];reg=newReg();$('ai').value='';$('msg').textContent=note||'';run()}
+function fresh(text,note){hist=[];lastSig=null;$('src').value=text;sheetCap=12000;mapCap=300;flip=new Set();pins=[];manual=[];reg=newReg();$('ai').value='';$('msg').textContent=note||'';run()}
 try{custom=(localStorage.getItem('andanh-custom')||'').split('\n')}catch(e){}
 $('custom').value=custom.join('\n');
 
@@ -928,32 +1108,40 @@ function run(){
   res=build(text,ents,flip,reg);
   $('ok').checked=false;gate();
   // preview
+  const sheet=text&&SHEETMK.test(text),end=drawEnd(text,sheet),cutOff=end<text.length,rowsN=cutOff&&sheet?(text.match(/\t[^\n]*(?:\n|$)/g)||[]).length:0;shownPart=text?end/text.length:1;
   let html='',p=0;const items=[];
   for(const f of ents){
+    if(f.s>=end)break;
     if(f.s>p){html+=`<span data-s="${p}">${H(text.slice(p,f.s))}</span>`;items.push({s:p,t:text.slice(p,f.s)})}
     const on=res.isOn(f);const tip=on?`Sẽ thay bằng [${f.label}]. Bấm để giữ nguyên.`:f.type==='role'?'Chức danh này chỉ có một người giữ, người đọc vẫn đoán ra là ai. Bấm để che.':`Gợi ý: ${T[f.type][1].toLowerCase()}. Bấm để che.`;
     const mk=`<mark tabindex="0" class="g-${f.group} ${on?'on':'off'}" data-k="${H(f.key)}" data-s="${f.s}" title="${H(tip)}">${H(f.orig)}</mark>`;html+=mk;items.push({h:mk,t:f.orig});p=f.e;
   }
-  if(text.length>p){html+=`<span data-s="${p}">${H(text.slice(p))}</span>`;items.push({s:p,t:text.slice(p)})}
-  const sheet=text&&SHEETMK.test(text);
-  $('prev').innerHTML=sheet?tableHTML(items):text?html:'<span class="empty">Chỗ cần che sẽ được tô màu ở đây.</span>';
-  $('out').innerHTML=sheet?tableHTML(res.parts.map(x=>x.lab?{h:`<span class="lab g-${x.group}">[${H(x.lab)}]</span>`,t:`[${x.lab}]`}:{s:x.s,t:x.t||''})):text?res.parts.map(x=>x.lab?`<span class="lab g-${x.group}">[${H(x.lab)}]</span>`:x.t?`<span data-s="${x.s}">${H(x.t)}</span>`:'').join(''):'<span class="empty">Bản đã che sẽ hiện ở đây.</span>';
+  if(end>p){html+=`<span data-s="${p}">${H(text.slice(p,end))}</span>`;items.push({s:p,t:text.slice(p,end)})}
+  if(cutOff&&!sheet)html+=moreText(end,text.length);
+  const vis=[];for(const x of res.parts){if(x.lab){vis.push(x);continue}if(x.s>=end)break;vis.push(x.s+x.t.length>end?{s:x.s,t:x.t.slice(0,end-x.s)}:x);if(x.s+x.t.length>=end)break}
+  $('prev').innerHTML=sheet?tableHTML(items,false,rowsN):text?html:'<span class="empty">Chỗ cần che sẽ được tô màu ở đây.</span>';
+  $('out').innerHTML=sheet?tableHTML(vis.map(x=>x.lab?{h:`<span class="lab g-${x.group}">[${H(x.lab)}]</span>`,t:`[${x.lab}]`}:{s:x.s,t:x.t||''}),false,rowsN):text?vis.map(x=>x.lab?`<span class="lab g-${x.group}">[${H(x.lab)}]</span>`:x.t?`<span data-s="${x.s}">${H(x.t)}</span>`:'').join('')+(cutOff?moreText(end,text.length):''):'<span class="empty">Bản đã che sẽ hiện ở đây.</span>';
   const onN=ents.filter(f=>res.isOn(f)).length,roleN=ents.filter(f=>f.type==='role'&&!res.isOn(f)).length,offN=ents.length-onN-roleN;
   $('stat').innerHTML=text?`<em>${onN}</em> chỗ đã che${roleN?` · <span style="color:#8a6400">${roleN} chức danh nên xem</span>`:''}${offN?` · ${offN} gợi ý`:''}`:'';
-  $('map').innerHTML=res.rows.length?res.rows.map(r=>`<tr><td><span class="lab g-${r.group}">[${H(r.lab)}]</span></td><td>${r.orig.map(H).join('<br>')}${r.sens?'<br><span class="small">Không điền lại</span>':''}</td><td>${H(r.type)}</td></tr>`).join(''):'<tr><td colspan="3" class="emptycell"><span class="empty">Chưa có thông tin nào được che.</span></td></tr>';
+  $('map').innerHTML=res.rows.length?res.rows.slice(0,mapCap).map(r=>`<tr><td><span class="lab g-${r.group}">[${H(r.lab)}]</span></td><td>${r.orig.map(H).join('<br>')}${r.sens?'<br><span class="small">Không điền lại</span>':''}</td><td>${H(r.type)}</td></tr>`).join('')+(res.rows.length>mapCap?`<tr><td colspan="3" class="emptycell">Đang hiện ${mapCap} trên ${res.rows.length} dòng. File Word và nút Sao chép bảng vẫn có đủ. <button type="button" class="inline" data-moremap>Hiện thêm</button></td></tr>`:''):'<tr><td colspan="3" class="emptycell"><span class="empty">Chưa có thông tin nào được che.</span></td></tr>';
   renderManual();
   document.body.classList.toggle('is-sheet',!!sheet);$('src').wrap=sheet?'off':'soft';
-  {const v=$('srcView');if(!sheet){v.textContent='';v._t=null}else if(v._t!==text+sheetCap){const st=v.scrollTop,sl=v.scrollLeft;v.innerHTML=tableHTML([{s:0,t:text}]);v._t=text+sheetCap;v.scrollTop=st;v.scrollLeft=sl}}
+  {const v=$('srcView');if(!sheet){v.textContent='';v._t=null}else if(v._t!==text+sheetCap){const st=v.scrollTop,sl=v.scrollLeft;v.innerHTML=tableHTML([{s:0,t:text.slice(0,end)}],false,rowsN);v._t=text+sheetCap;v.scrollTop=st;v.scrollLeft=sl}}
   runBack();
 }
 // spreadsheet text (tab-separated) shown as a real table; every text piece keeps its source offset (data-s)
-let sheetCap=12000;// cells drawn per table; big sheets show more on request (drawing 100k+ cells freezes the page)
+let sheetCap=12000,mapCap=300;// cells drawn per table; big sheets show more on request (drawing 100k+ cells freezes the page)
+let shownPart=1;
+// where drawing stops: whole lines only, about sheetCap cells of a table or 10 letters per cell of plain text
+function drawEnd(text,sheet){if(!sheet){const max=sheetCap*10;if(text.length<=max*1.2)return text.length;const i=text.indexOf('\n',max);return i<0?text.length:i}
+  let n=0;for(let i=0;i<text.length;i++){const c=text.charCodeAt(i);if(c===9)n++;else if(c===10&&++n>sheetCap)return i}return text.length}
+const moreText=(a,b)=>`<div class="small" style="padding:10px 0">Đang hiện ${Math.round(a/b*100)}% văn bản để trang chạy nhanh. Phần chưa hiện vẫn được che như bình thường. <button type="button" class="inline" data-more>Hiện thêm</button></div>`;
 const SHEETMK=/^--- (?:Trang tính: .+|Bảng \d+) ---$/m;
 // AI answers often hold Markdown tables ("| a | b |"): turn them into tab-separated rows for the table view and Excel
 const mdTabs=t=>t.split('\n').filter(l=>!(l.includes('|')&&/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l))).map(l=>/^\s*\|.*\|\s*$/.test(l)?l.trim().slice(1,-1).split('|').map(c=>c.trim().replace(/\*\*(.+?)\*\*/g,'$1').replace(/^\*+(.+?)\*+$/,'$1').replace(/<br\s*\/?>/gi,' ')).join('\t'):l).join('\n');
 const tabsHTML=t=>{const out=[];let tb=null;for(const l of t.split('\n')){if(l.includes('\t')){if(!tb){tb=[];out.push(tb)}tb.push(l.split('\t'))}else{tb=null;out.push(l)}}
   return out.map(x=>Array.isArray(x)?`<table border="1" style="border-collapse:collapse;font-family:'Times New Roman',serif;font-size:13pt">${x.map((r,i)=>`<tr>${r.map(c=>i?`<td>${H(c)}</td>`:`<th>${H(c)}</th>`).join('')}</tr>`).join('')}</table>`:`<p style="margin:0 0 6pt;font-family:'Times New Roman',serif;font-size:13pt">${H(x)||'&nbsp;'}</p>`).join('')};
-function tableHTML(items,firstHead){
+function tableHTML(items,firstHead,allRows){
   const rows=[];let row=[],cell='',ct='';
   const endCell=()=>{row.push([cell,ct]);cell='';ct=''},endRow=()=>{endCell();rows.push(row);row=[]};
   const put=(s,t)=>{cell+=`<span data-s="${s}">${H(t)}</span>`;ct+=t};
@@ -964,12 +1152,13 @@ function tableHTML(items,firstHead){
     if(i<t.length)put(it.s+i,t.slice(i))}
   endRow();
   let max=1;for(const r of rows)if(r.length>max)max=r.length;
-  const out=['<table class="sheet">'];let head=!!firstHead,hn=[],cells=0,shown=0;const total=rows.filter(r=>r.length>1).length;
+  const out=['<table class="sheet">'];let head=!!firstHead,hn=[],cells=0,shown=0;const total=allRows||rows.filter(r=>r.length>1).length;let cutRow=false;const moreRow=()=>out.push(`<tr><td colspan="${max}" class="more"><div>Đang hiện ${shown} trên ${total} dòng để trang chạy nhanh. Các dòng chưa hiện vẫn được che như bình thường. <button type="button" class="inline" data-more>Hiện thêm</button></div></td></tr>`);
   for(const r of rows){
-    if(cells>sheetCap){out.push(`<tr><td colspan="${max}" class="more"><div>Đang hiện ${shown} trên ${total} dòng để trang chạy nhanh. Các dòng chưa hiện vẫn được che như bình thường. <button type="button" class="inline" data-more>Hiện thêm</button></div></td></tr>`);break}
+    if(cells>sheetCap*1.2){moreRow();cutRow=true;break}
     if(r.length===1){if(!r[0][1].trim())continue;const mk=SHEETMK.test(r[0][1]);if(mk||firstHead){head=true;hn=[]}out.push(`<tr><td colspan="${max}" class="${mk?'sh':'wide'}"><div>${r[0][0]}</div></td></tr>`);continue}
     if(head)hn=r.map(c=>c[1].trim());let tr=head?'<tr class="hr">':'<tr>';for(let i=0;i<r.length;i++){const t=r[i][1].trim();tr+=`<td class="${head?'hd':/^[-+]?[\d.,]+%?$/.test(t)?'n':''}${i?'':' c0'}"${!head&&hn[i]?` data-h="${H(hn[i])}"`:''}>${r[i][0]}</td>`}
     out.push(tr+'</tr>');head=false;cells+=r.length;shown++}
+  if(allRows&&!cutRow&&shown<total)moreRow();
   out.push('</table>');return out.join('')}
 let pt;const saveLater=()=>{clearTimeout(pt);pt=setTimeout(persist,400)};
 function runBack(){
@@ -979,7 +1168,7 @@ function runBack(){
   if(!ai)$('back').innerHTML='<span class="empty">Kết quả có tên thật sẽ hiện ở đây.</span>';
 }
 
-let tm;const later=()=>{clearTimeout(tm);tm=setTimeout(run,180)};
+let tm;const later=()=>{clearTimeout(tm);tm=setTimeout(run,$('src').value.length>4e5?700:180)};
 $('src').addEventListener('input',later);
 $('custom').addEventListener('input',()=>{custom=$('custom').value.split('\n').map(s=>s.trim());try{localStorage.setItem('andanh-custom',custom.join('\n'))}catch(e){}later()});
 $('ai').addEventListener('input',runBack);
@@ -994,11 +1183,11 @@ function confirmTwice(btn,label,act){
 $('demo').addEventListener('click',e=>confirmTwice(e.currentTarget,'Bấm lần nữa để thay',()=>{fresh(SAMPLE,'Đang dùng văn bản ví dụ tự dựng; mọi tên và số trong đó là giả.');$('ai').value=SAMPLE_AI;runBack()}));
 $('clear').addEventListener('click',e=>confirmTwice(e.currentTarget,'Bấm lần nữa để xóa',()=>{fresh('','Đã xóa văn bản, bảng đối chiếu và phiên làm việc trên máy này.');try{sessionStorage.removeItem(SKEY)}catch(e){}}));
 
-{let lock=0;const sync=(a,b)=>a.addEventListener('scroll',()=>{if(lock===b||document.body.classList.contains('is-sheet'))return;lock=a;const r=a.scrollTop/Math.max(1,a.scrollHeight-a.clientHeight);b.scrollTop=r*(b.scrollHeight-b.clientHeight);clearTimeout(sync.t);sync.t=setTimeout(()=>lock=0,80)},{passive:true});sync($('src'),$('prev'));sync($('prev'),$('src'))}
+{let lock=0;const sync=(a,b)=>a.addEventListener('scroll',()=>{if(lock===b||document.body.classList.contains('is-sheet'))return;lock=a;let r=a.scrollTop/Math.max(1,a.scrollHeight-a.clientHeight);r=a===$('src')?Math.min(1,r/shownPart):r*shownPart;b.scrollTop=r*(b.scrollHeight-b.clientHeight);clearTimeout(sync.t);sync.t=setTimeout(()=>lock=0,80)},{passive:true});sync($('src'),$('prev'));sync($('prev'),$('src'))}
 // table view: the source table and the check table scroll together, both ways
 {let lk=0;const tw=(a,b)=>a.addEventListener('scroll',()=>{if(lk===b||!document.body.classList.contains('is-sheet'))return;lk=a;b.scrollTop=a.scrollTop;b.scrollLeft=a.scrollLeft;clearTimeout(tw.t);tw.t=setTimeout(()=>lk=0,80)},{passive:true});tw($('srcView'),$('prev'));tw($('prev'),$('srcView'))}
 $('src').addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&document.body.classList.contains('is-sheet')){e.preventDefault();document.execCommand('insertText',false,'\t')}});
-document.addEventListener('click',e=>{if(e.target.closest('[data-more]')){sheetCap+=12000;run()}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-moremap]')){mapCap+=1000;run();return}if(e.target.closest('[data-more]')){sheetCap+=12000;run()}});
 $('rawBtn').addEventListener('click',e=>{const on=document.body.classList.toggle('raw');e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.textContent=on?'Xem dạng bảng':'Sửa dạng chữ';if(on)$('src').focus()});
 const toggle=m=>{
   const s0=+m.dataset.s,f=ents.find(x=>x.s===s0);if(!f)return;
