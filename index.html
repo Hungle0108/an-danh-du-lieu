@@ -281,6 +281,14 @@ body.is-xl:not(.raw) #srcView,body.is-xl #prev{height:auto;max-height:min(78vh,8
 #back.md{white-space:normal}#back.md p{margin:0 0 8px;max-width:none}#back.md h3,#back.md h4,#back.md h5{display:block;margin:14px 0 6px;font-weight:700;line-height:1.35}#back.md h3{font-size:1.25em}#back.md h4{font-size:1.12em}#back.md h5{font-size:1em}
 #back.md table{border-collapse:collapse;margin:8px 0 12px;width:100%}#back.md th,#back.md td{border:1px solid #cbd5e6;padding:6px 9px;text-align:left;vertical-align:top;font-size:.95em}#back.md th{background:#f1f5fb}
 #back.md th,#back.md td{overflow-wrap:normal;word-break:normal;min-width:64px}#back.md table{width:auto;min-width:100%}
+
+#aiView,#back-band .t4{display:none}#back-band.v4 .t4{display:flex;gap:8px;margin:0 0 10px}#back-band .zoomer{display:none}#back-band.pg4 .zoomer{display:inline-flex}
+#back-band.v4:not(.raw4) #aiView{display:block}#back-band.v4:not(.raw4) #ai{display:none}
+#back-band.pg4 #aiView,#back-band.pg4 #back,#back-band.pg4 #ai{height:min(78vh,860px);max-height:none}#back-band.pg4 #aiView,#back-band.pg4 #back{background:#e9edf3;padding:0;white-space:normal;overflow-wrap:normal}
+#back-band.xl4:not(.raw4) #aiView,#back-band.xl4 #back{height:auto;max-height:min(78vh,860px)}
+#back-band.flow4:not(.raw4) #aiView,#back-band.flow4 #back{height:auto;max-height:min(78vh,860px)}
+:host(.chay4) .paper{width:auto;padding:0}:host(.chay4) .paper section.docx{width:auto!important;min-height:0!important;padding:16px!important;margin:0;box-shadow:none}:host(.chay4) .paper table{width:100%!important}
+:host(.chay4) .paper table{table-layout:auto!important}:host(.chay4) .paper col,:host(.chay4) .paper td{width:auto!important}:host(.chay4) .paper td,:host(.chay4) .paper td *{overflow-wrap:break-word!important;font-size:14px!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 
@@ -657,9 +665,11 @@ footer.band{border-top:1px solid var(--hair)!important;background:#fff}
 <section id="back-band" class="band" aria-labelledby="h5s"><div class="wrap card">
   <div class="head"><h2 id="h5s"><span class="sn g">4</span>Điền lại tên thật</h2><div class="tools"><label class="btn" for="mapFile">Mở bảng đối chiếu<input id="mapFile" type="file" accept=".docx,.txt,.tsv"></label><label class="btn" for="aiFile">Chọn file<input id="aiFile" type="file" multiple accept=".docx,.pdf,.xlsx,.xls,.xlsm,.ods,.csv,.pptx,.odt,.txt,.md"></label><button id="copyBack" class="main" type="button">Sao chép</button><button id="dlBack" class="dl" type="button">Lưu file Word</button><button id="xlBack" class="dl" type="button">Lưu file Excel</button></div></div>
   <p class="sub">Dán câu trả lời hoặc chọn file AI trả về. Nhãn như [Người A] được thay bằng tên thật; thông tin nhạy cảm không điền lại. Làm vào hôm khác thì bấm "Mở bảng đối chiếu".</p>
+  <div class="t4"><button id="rawAi" type="button" aria-pressed="false">Sửa dạng chữ</button><span class="zoomer"><button type="button" data-zoom="-" aria-label="Thu nhỏ trang">−</button><button type="button" data-zoom="+" aria-label="Phóng to trang">+</button></span></div>
   <div class="two">
     <textarea id="ai" aria-label="Câu trả lời của AI" placeholder="Dán câu trả lời của AI hoặc kéo thả file vào đây"></textarea>
-    <div id="back" class="doc" aria-label="Câu trả lời đã điền lại tên thật"></div>
+    <div id="aiView" class="doc" tabindex="0" aria-label="Câu trả lời của AI dạng trang"></div>
+    <div id="back" class="doc" tabindex="0" aria-label="Câu trả lời đã điền lại tên thật"></div>
   </div>
   <p id="fmtBack" class="small" role="status" style="margin:0"></p>
   <p id="msgAi" class="small" role="status" style="margin:0"></p>
@@ -1289,16 +1299,63 @@ function tableHTML(items,firstHead,allRows){
 let pt;const saveLater=()=>{clearTimeout(pt);pt=setTimeout(persist,400)};
 function runBack(){
   const ai=$('ai').value;
+  if(view4(ai,mapRows())){$('back').classList.remove('md');backNote();saveLater();return}
   const md=ai?restore(clean(ai),mapRows(),{stars:true}):'';$('back').classList.toggle('md',!keepOk()&&MDX.test(md));backNote();
   const t=ai?restore(clean(ai),mapRows()):'',tt=mdTabs(t);
   if(!keepOk()&&MDX.test(md))$('back').innerHTML=mdHTML(md);else if(/\t/.test(tt))$('back').innerHTML=tableHTML([{s:0,t:tt}],true);else $('back').textContent=t;saveLater();
   if(!ai)$('back').innerHTML='<span class="empty">Kết quả có tên thật sẽ hiện ở đây.</span>';
 }
 
+// ---- step 4 looks like steps 1 and 2: the AI's file, or its pasted answer, is drawn as pages in both boxes ----
+let raw4=false,v4=null,v4t=null,v4n=0,back4='';
+const box4=id=>$(id).shadowRoot||$(id).attachShadow({mode:'open'});
+// each box keeps its own styles, so this file and the one in step 1 cannot mix their looks
+const css4=()=>{const s=document.createElement('style');s.textContent=[...document.querySelectorAll('style')].filter(x=>!x.closest('#docStyle')).map(x=>x.textContent).join('\n');return s};
+function plain4(id){const b=box4(id);if(b.firstElementChild?.tagName!=='SLOT')b.replaceChildren(document.createElement('slot'))}
+const table4=t=>!MDX.test(t)&&/\t/.test(t);
+function start4(v){v.sig=null;for(const id of ['aiView','back']){$(id).textContent='';$(id).scrollTop=$(id).scrollLeft=0}
+  if(v.w){for(const id of ['aiView','back'])box4(id).replaceChildren(css4(),v.w.sty.cloneNode(true));const h=v.w.view.tpl.cloneNode(true);for(const e of h.querySelectorAll('.rest [data-n]')){const n=v.w.nodes[+e.dataset.n];e.textContent=n.nodeType===2?n.value:n.textContent}v.tpl=h;box4('aiView').append(h.cloneNode(true));if(v.w.view.cut)box4('aiView').lastChild.insertAdjacentHTML('beforeend',pagePart())}
+  else{const x=v.x;x.panes=[['aiView','ai'],['back','back']];x.at=box4;x.piece=(s,e,mode,_,tab)=>{const t=x.o.t.slice(s,e);if(mode==='ai')return H(t);const o=restore(t,v.rows);return H(tab&&o!==t?o.replace(/^\((.*)\)$/,'$1'):o)};
+    for(const id of ['aiView','back']){const b=box4(id);b.innerHTML='<div class="gridbox"></div><div class="xltabs"></div>';b.append(css4(),x.css.cloneNode(true))}}}
+function paint4(v,rows){const sig=JSON.stringify(rows.map(r=>[r.lab,r.orig,r.sens]));if(v.sig===sig)return;v.sig=sig;v.rows=rows;
+  if(v.x){v.x.paint();fit4();return}
+  const h=v.tpl.cloneNode(true),by=new Map();for(const e of h.querySelectorAll('[data-n],br')){const p=e.closest('p')||h;if(!by.has(p))by.set(p,[]);by.get(p).push({node:e,text:e.hasAttribute('data-n')})}
+  for(const l of by.values())fillNodes(l,rows,(n,t)=>{n.textContent=t;if(/[\n\t]/.test(t)&&n.style)n.style.whiteSpace='pre-wrap';
+    for(let e=n;e&&e.tagName!=='P';e=e.parentElement)if(e.style?.backgroundColor==='rgb(220, 235, 250)'){e.style.backgroundColor='';e.style.fontWeight=''}});
+  if(v.w.view.cut)h.insertAdjacentHTML('beforeend',pagePart());
+  const b=box4('back');b.querySelector('.paper')?.remove();b.append(h);fit4()}
+function fit4(){if(!v4)return;const flow=v4===v4t&&$('back').clientWidth<520;$('back-band').classList.toggle('flow4',flow);for(const id of ['aiView','back'])$(id).classList.toggle('chay4',flow);for(const id of ['aiView','back']){const p=$(id),w=p.clientWidth;if(!w)continue;let z=1;if(v4.w&&!flow){z=Math.min(1.15,(w-(w<520?16:36))/v4.w.width);if(w<520)z=Math.max(z,.62)}p.style.setProperty('--z',(z*zoomBy).toFixed(3))}}
+new ResizeObserver(()=>fit4()).observe($('back'));
+document.addEventListener('click',e=>{if(e.target.closest('[data-zoom]'))fit4()});
+// decides how the two boxes look for the text in the box now; true when pages or sheets are on screen
+function view4(ai,rows){
+  const sec=$('back-band');let v=null;
+  if(ai&&keepOk()&&(aiKeep.w||aiKeep.x))v=aiKeep;else if(ai&&v4t&&v4t.text===ai&&!v4t.bad)v=v4t;
+  else if(ai&&!keepOk()&&MDX.test(clean(ai))&&!raw4&&v4t?.text!==ai){const me=++v4n,t={text:ai};
+    (async()=>{try{const w=await wordOpen(await (await mdDocx(clean(ai),true)).arrayBuffer());await wordDraw(w);t.w=w}catch(_){t.bad=true}if(me===v4n){v4t=t;runBack()}})()}
+  const tab=!v&&ai&&table4(clean(ai)),on=!!v||!!tab;
+  sec.classList.toggle('v4',on);sec.classList.toggle('pg4',!!v);sec.classList.toggle('xl4',!!v?.x);sec.classList.toggle('raw4',raw4);if(!v)sec.classList.remove('flow4');
+  $('rawAi').setAttribute('aria-pressed',raw4);$('rawAi').textContent=raw4?(v?'Xem dạng trang':'Xem dạng bảng'):'Sửa dạng chữ';
+  if(v){if(v4!==v){v4=v;start4(v)}paint4(v,rows);return true}
+  if(v4||!box4('back').firstChild){v4=null;plain4('aiView');plain4('back');$('aiView').textContent=''}
+  if(tab)$('aiView').innerHTML=tableHTML([{s:0,t:clean(ai)}],true);
+  return false}
+$('rawAi').addEventListener('click',()=>{raw4=!raw4;runBack();if(raw4)$('ai').focus()});
+$('ai').addEventListener('input',e=>{if(e.inputType&&e.inputType!=='insertFromPaste')raw4=true;runBack()});
+// an answer pasted over the whole box is a new answer: show it as pages; a paste inside the text is an edit
+const newAi=()=>{const a=$('ai');raw4=!(a.selectionStart===0&&a.selectionEnd===a.value.length)};
+const setAi=t=>{raw4=false;$('ai').value=t;runBack()};
+{const a=$('aiView');a.addEventListener('paste',e=>{const t=pasteMd(e.clipboardData)||e.clipboardData?.getData('text/plain');if(t){e.preventDefault();setAi(t.replace(/\r\n?/g,'\n'))}});
+  ['dragenter','dragover'].forEach(t=>a.addEventListener(t,e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault()}));a.addEventListener('drop',e=>{if(e.dataTransfer.files.length){e.preventDefault();loadAi(e.dataTransfer.files)}})}
+for(const id of ['aiView','back']){const go=async e=>{const t=e.composedPath()[0];if(!t.closest||!v4||e.type==='keydown'&&e.key!=='Enter')return;
+    if(t.closest('.paper a'))e.preventDefault();
+    if(t.closest('[data-more]')){if(v4.x){v4.x.cap*=3;v4.x.paint()}else{const v=v4;v.w.cap*=3;await wordDraw(v.w);v4=null;runBack()}return}
+    const s=t.closest('[data-tab]');if(s&&v4.x){v4.x.tab=+s.dataset.tab;v4.x.paint();$('aiView').scrollTop=$('back').scrollTop=0}};
+  $(id).addEventListener('click',go);$(id).addEventListener('keydown',go)}
+{let lk=0,tm=0;const tw=(a,b)=>a.addEventListener('scroll',()=>{if(lk===b||!$('back-band').classList.contains('v4'))return;lk=a;const r=(x,y)=>x/Math.max(1,y);b.scrollTop=r(a.scrollTop,a.scrollHeight-a.clientHeight)*(b.scrollHeight-b.clientHeight);b.scrollLeft=r(a.scrollLeft,a.scrollWidth-a.clientWidth)*(b.scrollWidth-b.clientWidth);clearTimeout(tm);tm=setTimeout(()=>lk=0,80)},{passive:true});tw($('aiView'),$('back'));tw($('back'),$('aiView'))}
 let tm;const later=()=>{clearTimeout(tm);tm=setTimeout(run,$('src').value.length>4e5?700:180)};
 $('src').addEventListener('input',later);
 $('custom').addEventListener('input',()=>{custom=$('custom').value.split('\n').map(s=>s.trim());try{localStorage.setItem('andanh-custom',custom.join('\n'))}catch(e){}later()});
-$('ai').addEventListener('input',runBack);
 const armed=new Map();
 function confirmTwice(btn,label,act){
   const busy=$('src').value.trim()||$('ai').value.trim();
@@ -1307,7 +1364,7 @@ function confirmTwice(btn,label,act){
   $('msg').textContent='Thao tác này sẽ xóa văn bản đang làm và bảng đối chiếu. Bấm lần nữa để xác nhận.';
   armed.set(btn,setTimeout(()=>{armed.delete(btn);btn.textContent=btn.dataset.l;btn.classList.remove('arm')},4000));
 }
-$('demo').addEventListener('click',e=>confirmTwice(e.currentTarget,'Bấm lần nữa để thay',()=>{fresh(SAMPLE,'Đang dùng văn bản ví dụ tự dựng; mọi tên và số trong đó là giả.');$('ai').value=SAMPLE_AI;runBack()}));
+$('demo').addEventListener('click',e=>confirmTwice(e.currentTarget,'Bấm lần nữa để thay',()=>{fresh(SAMPLE,'Đang dùng văn bản ví dụ tự dựng; mọi tên và số trong đó là giả.');setAi(SAMPLE_AI)}));
 $('clear').addEventListener('click',e=>confirmTwice(e.currentTarget,'Bấm lần nữa để xóa',()=>{fresh('','Đã xóa văn bản, bảng đối chiếu và phiên làm việc trên máy này.');try{sessionStorage.removeItem(SKEY)}catch(e){}}));
 
 {let lock=0;const sync=(a,b)=>a.addEventListener('scroll',()=>{if(lock===b||document.body.classList.contains('is-sheet'))return;lock=a;let r=a.scrollTop/Math.max(1,a.scrollHeight-a.clientHeight);r=a===$('src')?Math.min(1,r/shownPart):r*shownPart;b.scrollTop=r*(b.scrollHeight-b.clientHeight);clearTimeout(sync.t);sync.t=setTimeout(()=>lock=0,80)},{passive:true});sync($('src'),$('prev'));sync($('prev'),$('src'))}
@@ -1421,7 +1478,7 @@ function moMau(){
     const x=document.createElement('button');x.type='button';x.textContent='Bỏ mẫu này';x.addEventListener('click',()=>{L[i]=null;w.remove();$('mauSave').disabled=!L.some(Boolean)});w.append(h,p,x);box.append(w)});
   d.showModal()}
 $('mauBtn').addEventListener('click',moMau);$('mauClose').addEventListener('click',()=>$('mauDlg').close());
-$('mauSave').addEventListener('click',e=>save('mau-sai.json',async()=>new Blob([JSON.stringify({ban:'v7.5',mau:$('mauDlg').L.filter(Boolean).map(m=>({...m,nhom:'Lỗi thật',giu:m.loi==='nhầm'?[m.cho]:[]}))},null,1)],{type:'application/json'}),e.currentTarget));
+$('mauSave').addEventListener('click',e=>save('mau-sai.json',async()=>new Blob([JSON.stringify({ban:'v7.6',mau:$('mauDlg').L.filter(Boolean).map(m=>({...m,nhom:'Lỗi thật',giu:m.loi==='nhầm'?[m.cho]:[]}))},null,1)],{type:'application/json'}),e.currentTarget));
 const mauNut=()=>{$('mauBar').hidden=!(manual.some(m=>m.type!=='doan')||pins.length||flip.size)};
 let addT='person';const GRP={person:'p',place:'l',org:'o',other:'x',doan:'x'};
 const setT=t=>{addT=t;$('addType').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.t===t)))};
@@ -1742,18 +1799,18 @@ async function gridOpen(x){
   x.tab=0;x.cap=9000;
   x.start=()=>{$('docStyle').replaceChildren(x.css);for(const [id] of PANES)$(id).innerHTML='<div class="gridbox"></div><div class="xltabs"></div>'};
   x.more=()=>{x.cap*=3;run()};
-  x.paint=()=>{const o=x.o,T=o.tabs[x.tab],g=x.grid[x.tab],rows=new Map(),colset=new Set();
+  x.paint=()=>{const PN=x.panes||PANES,at4=x.at||$,pc=x.piece||piece,o=x.o,T=o.tabs[x.tab],g=x.grid[x.tab],rows=new Map(),colset=new Set();
     for(let q=T.a;q<T.b;q++){const r=o.r[q];if(!rows.has(r))rows.set(r,new Map());rows.get(r).set(o.c[q],q);colset.add(o.c[q])}
     let maxC=0;for(const c of colset)if(c>maxC)maxC=c;const cols=[];for(let c=0;c<=maxC;c++)if(maxC<80||colset.has(c))cols.push(c);
     const keys=[...rows.keys()].sort((a,b)=>a-b),R=[];let cut=false,last=-1;for(const r of keys){if(R.length*cols.length>x.cap){cut=true;break}if(r-last<=40)for(let y=last+1;y<r;y++)R.push(y);R.push(r);last=r}
     const ci=new Map(cols.map((c,i)=>[c,i])),ri=new Map(R.map((r,i)=>[r,i])),W=cols.map(c=>g.w.get(c)||g.def),cell=new Map(),plain=h=>h.replace(/<[^>]*>/g,'').replace(/&\w+;|&#\d+;/g,'x');
     // a column grows until its longest text or label fits, so nothing on this page is cut off
-    for(const r of R){const row=rows.get(r);if(row)for(const [c,q] of row){const k=r*16384+c,st=g.st.get(k)||0,xf=x.xf?.[st>>1],s=o.s[q],e=o.e[q],h=PANES.map(([,mode])=>piece(s,e,mode)),i=ci.get(c);let free=false,wrap=!!xf?.wrap;
-        const mg=g.m.get(k);if(!mg&&!wrap&&!g.skip.has(k)){ctx.font=xf?.font||'14.7px Calibri,Arial';const need=Math.ceil(Math.max(ctx.measureText(o.t.slice(s,e)).width,ctx.measureText(plain(h[2])).width)*1.04)+10;
+    for(const r of R){const row=rows.get(r);if(row)for(const [c,q] of row){const k=r*16384+c,st=g.st.get(k)||0,xf=x.xf?.[st>>1],s=o.s[q],e=o.e[q],h=PN.map(([,mode])=>pc(s,e,mode)),i=ci.get(c);let free=false,wrap=!!xf?.wrap;
+        const mg=g.m.get(k);if(!mg&&!wrap&&!g.skip.has(k)){ctx.font=xf?.font||'14.7px Calibri,Arial';const need=Math.ceil(Math.max(ctx.measureText(o.t.slice(s,e)).width,ctx.measureText(plain(h.at(-1))).width)*1.04)+10;
           if(need>W[i]){const text=!(st&1),nx=cols[i+1];if(text&&!xf?.h&&(nx==null||!row.has(nx))&&need>W[i]*1.6)free=true;else if(need<=340)W[i]=need;else{W[i]=Math.max(W[i],340);wrap=true}}}
         cell.set(k,{h,free,wrap,num:st&1})}}
     const letters=c=>XLSX.utils.encode_col(c),colg=`<colgroup><col style="width:44px">${W.map(w=>`<col style="width:${w}px">`).join('')}</colgroup><thead><tr><th></th>${cols.map(c=>`<th>${letters(c)}</th>`).join('')}</tr></thead>`,total=44+W.reduce((a,b)=>a+b,0);
-    PANES.forEach(([id],pi)=>{const out=[`<table class="xgrid${g.lines?'':' nolines'}" style="width:${total}px">${colg}<tbody>`];let prev=-1;
+    PN.forEach(([id],pi)=>{const out=[`<table class="xgrid${g.lines?'':' nolines'}" style="width:${total}px">${colg}<tbody>`];let prev=-1;
       for(const r of R){if(r-prev>1)out.push(`<tr class="gap"><th></th><td colspan="${cols.length}">Bỏ qua ${r-prev-1} dòng trống</td></tr>`);prev=r;let t=`<tr style="height:${(g.h.get(r)||g.dh||20).toFixed(0)}px"><th>${r+1}</th>`;
         for(const c of cols){const k=r*16384+c;if(g.skip.has(k))continue;const m=g.m.get(k),d=cell.get(k),st=g.st.get(k);let span='',inner=d?d.h[pi]:'';
           if(m){const cs=cols.filter(y=>y>=m.s.c&&y<=m.e.c).length,rs=R.filter(y=>y>=m.s.r&&y<=m.e.r).length;if(cs>1)span+=` colspan="${cs}"`;if(rs>1)span+=` rowspan="${rs}"`;
@@ -1761,8 +1818,8 @@ async function gridOpen(x){
           t+=`<td${span} class="${st!=null?'x'+(st>>1):''}${d?(d.num?' n':'')+(d.free?' free':'')+(d.wrap||m?' wrap':''):''}">${inner}</td>`}
         out.push(t+'</tr>')}
       out.push('</tbody></table>');if(cut)out.push(pagePart());if(!R.length)out.push('<p class="small" style="padding:12px">Trang tính này trống.</p>');
-      const p=$(id),box=p.children[0],html=out.join('');if(box._h!==html){box.innerHTML=html;box._h=html}
-      const mode=PANES[pi][1],tabs=o.tabs.length>1||T.e>T.s?o.tabs.map((t,i)=>`<div role="button" tabindex="0" data-tab="${i}" class="${i===x.tab?'cur':''}">${t.e>t.s?piece(t.s,t.e,mode):H(t.name)}${/idden/.test(x.tabs[i].state||'')?' <i>(ẩn)</i>':''}</div>`).join(''):'';if(p.children[1]._h!==tabs){p.children[1].innerHTML=tabs;p.children[1]._h=tabs}})};
+      const p=at4(id),box=p.children[0],html=out.join('');if(box._h!==html){box.innerHTML=html;box._h=html}
+      const mode=PN[pi][1],tabs=o.tabs.length>1||T.e>T.s?o.tabs.map((t,i)=>`<div role="button" tabindex="0" data-tab="${i}" class="${i===x.tab?'cur':''}">${t.e>t.s?pc(t.s,t.e,mode,null,true):H(t.name)}${/idden/.test(x.tabs[i].state||'')?' <i>(ẩn)</i>':''}</div>`).join(''):'';if(p.children[1]._h!==tabs){p.children[1].innerHTML=tabs;p.children[1]._h=tabs}})};
 }
 for(const [id] of PANES){const go=e=>{const t=e.target.closest('[data-tab]');if(!t||!xl||e.target.closest('mark')||String(getSelection()).trim())return;if(e.type==='keydown'&&e.key!=='Enter')return;xl.tab=+t.dataset.tab;run();for(const [k] of PANES)$(k).scrollTop=0};document.getElementById(id).addEventListener('click',go);document.getElementById(id).addEventListener('keydown',go)}
 
@@ -1938,12 +1995,12 @@ const mdRuns=t=>{const out=[];let p=0;for(const m of t.matchAll(/\*\*\*(.+?)\*\*
     if(m[2]!=null)for(const r of mdRuns(m[2]))out.push({...r,b:true});else out.push({t:m[1]??m[3]??m[4],b:m[1]!=null,i:m[1]!=null||m[3]!=null});p=m.index+m[0].length}
   if(p<t.length)out.push({t:t.slice(p)});return out};
 const HSZ=[0,32,28,26,26,26,26];
-function mdDocx(t){
+function mdDocx(t,screen){
   const run=(r,b,sz)=>r.t.split('\n').map((x,i)=>`<w:r>${r.b||b||r.i||sz?`<w:rPr>${r.b||b?'<w:b/>':''}${r.i?'<w:i/>':''}${sz?`<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>`:''}</w:rPr>`:''}${i?'<w:br/>':''}<w:t xml:space="preserve">${X(x)}</w:t></w:r>`).join('');
   const par=(t,pr,b,sz)=>`<w:p>${pr?`<w:pPr>${pr}</w:pPr>`:''}${mdRuns(t).map(r=>run(r,b,sz)).join('')}</w:p>`;
   return docx(mdBlocks(t).map(x=>{
     if(x.k==='h')return par(x.t,`<w:pStyle w:val="Heading${Math.min(x.n,3)}"/>`);
-    if(x.k==='li'){const l=567*(x.lv+1);return `<w:p><w:pPr><w:tabs><w:tab w:val="left" w:pos="${l}"/></w:tabs><w:spacing w:after="60"/><w:ind w:left="${l}" w:hanging="397"/></w:pPr><w:r><w:t>${X(x.b)}</w:t></w:r><w:r><w:tab/></w:r>${mdRuns(x.t).map(r=>run(r)).join('')}</w:p>`}
+    if(x.k==='li'){const l=567*(x.lv+1);return `<w:p><w:pPr><w:tabs><w:tab w:val="left" w:pos="${l}"/></w:tabs><w:spacing w:after="60"/><w:ind w:left="${l}" w:hanging="397"/></w:pPr>${screen?`<w:r><w:t xml:space="preserve">${X(x.b)+'\u00a0'.repeat(Math.max(1,Math.round((19.85-(x.b.length>1?x.b.length*6.5-3.2:4.5))/3.25)))}</w:t></w:r>`:`<w:r><w:t>${X(x.b)}</w:t></w:r><w:r><w:tab/></w:r>`}${mdRuns(x.t).map(r=>run(r)).join('')}</w:p>`}
     if(x.k==='q')return par(x.t,'<w:pBdr><w:left w:val="single" w:sz="12" w:space="8" w:color="999999"/></w:pBdr><w:ind w:left="284"/>');
     if(x.k==='hr')return '<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="999999"/></w:pBdr></w:pPr></w:p>';
     if(x.k==='tb'){const n=Math.max(...x.rows.map(r=>r.length)),long=Array.from({length:n},(_,i)=>Math.min(40,Math.max(4,...x.rows.map(r=>(r[i]||'').replace(/\*\*/g,'').length)))),sum=long.reduce((a,b)=>a+b,0),w=long.map(v=>Math.floor(9071*v/sum));
@@ -1976,12 +2033,13 @@ function htmlMd(html){
       else walk(c,lv)}
     flush()};
   walk(d.body,0);return out.join('\n').replace(/\n{3,}/g,'\n\n').trim()}
-$('ai').addEventListener('paste',e=>{const c=e.clipboardData,html=c?.getData('text/html')||'',plain=c?.getData('text/plain')||'';
-  if(!html||c.files?.length&&!plain||/Excel\.Sheet|xmlns:x=/.test(html.slice(0,3000))||MDX.test(plain)||!/<(?:h[1-6]|strong|b|ul|ol|table)[\s>]|font-weight:\s*(?:bold|[6-9]00)/i.test(html))return;
-  let m='';try{m=htmlMd(html)}catch(_){return}const flat=s=>s.replace(/[^\p{L}\d]/gu,'');
-  if(!m||flat(m).length<flat(plain).length*.95)return;e.preventDefault();if(!document.execCommand('insertText',false,m)){const a=$('ai');a.setRangeText(m,a.selectionStart,a.selectionEnd,'end')}runBack()});
+function pasteMd(c){const html=c?.getData('text/html')||'',plain=c?.getData('text/plain')||'';
+  if(!html||c.files?.length&&!plain||/Excel\.Sheet|xmlns:x=/.test(html.slice(0,3000))||MDX.test(plain)||!/<(?:h[1-6]|strong|b|ul|ol|table)[\s>]|font-weight:\s*(?:bold|[6-9]00)/i.test(html))return '';
+  let m='';try{m=htmlMd(html)}catch(_){return ''}const flat=s=>s.replace(/[^\p{L}\d]/gu,'');
+  return !m||flat(m).length<flat(plain).length*.95?'':m}
+$('ai').addEventListener('paste',e=>{newAi();const m=pasteMd(e.clipboardData);if(!m)return;const r=raw4;e.preventDefault();if(!document.execCommand('insertText',false,m)){const a=$('ai');a.setRangeText(m,a.selectionStart,a.selectionEnd,'end')}raw4=r;runBack()});
 function backNote(){const p=$('fmtBack'),ai=$('ai').value;if(!ai){p.textContent='';return}
-  p.textContent=keepOk()?`Nút Lưu file ${aiKeep.kind==='word'?'Word':'Excel'} điền tên thật vào chính file bạn chọn, giữ nguyên định dạng.`:aiKeep?'Bạn đã sửa chữ trong ô nên file lưu ra là file mới, không giữ định dạng của file đã chọn. Muốn giữ thì chọn lại file.':'Nút Lưu file Word giữ tiêu đề, chữ đậm, danh sách và bảng của câu trả lời. Muốn giữ nguyên định dạng của file AI trả về thì bấm Chọn file thay vì dán chữ.'}
+  p.textContent=keepOk()?`Nút Lưu file ${aiKeep.kind==='word'?'Word':'Excel'} điền tên thật vào chính file bạn chọn, giữ nguyên định dạng.${aiKeep.w?.pics?' Hình trong file hiện thành ô xám ở đây, file lưu ra vẫn có hình.':''}`:aiKeep?'Bạn đã sửa chữ trong ô nên file lưu ra là file mới, không giữ định dạng của file đã chọn. Muốn giữ thì chọn lại file.':'Nút Lưu file Word giữ tiêu đề, chữ đậm, danh sách và bảng của câu trả lời. Muốn giữ nguyên định dạng của file AI trả về thì bấm Chọn file thay vì dán chữ.'}
 const backWord=async()=>{if(keepOk()&&aiKeep.kind==='word'){try{return (await fillWord(aiKeep.buf,mapRows())).blob}catch(_){$('fmtBack').textContent='File này có phần công cụ chưa ghi lại được, nên file lưu ra là file mới chỉ có chữ.'}}
   const t=backMd();return MDX.test(t)||/\t/.test(t)?mdDocx(t):docx(wparas([{t:backText()}]))};
 const backExcel=async()=>{if(keepOk()&&aiKeep.kind==='excel'){try{return (await fillExcel(aiKeep.buf,mapRows())).blob}catch(_){$('fmtBack').textContent='File này có phần công cụ chưa ghi lại được, nên file lưu ra là file mới chỉ có chữ.'}}
@@ -2442,11 +2500,11 @@ $('listFile').addEventListener('change',async e=>{const f=e.target.files[0];e.ta
   catch(err){$('listMsg').textContent=`Không đọc được "${f.name}".`}});
 // step 4: read the AI's answer from a file too
 async function loadAi(files){
-  files=[...files];if(!files.length)return;const texts=[],bad=[];
+  files=[...files];if(!files.length)return;const texts=[],bad=[];lastWord=lastXl=null;
   for(const f of files){$('msgAi').textContent=`Đang đọc "${f.name}"…`;
     try{texts.push((await readFile(f,()=>{})).replace(/\r\n?/g,'\n').trim())}
     catch(err){const k=WHY[err.message]?err.message:(/lib|Failed|network|load/i.test(String(err))?'lib':'bad');bad.push(`"${f.name}" ${WHY[k]}`)}}
-  aiKeep=null;if(texts.length){$('ai').value=texts.join('\n\n');const k=files.length===1&&/\.(docx|xlsx|xlsm)$/i.exec(files[0].name);if(k)try{aiKeep={kind:/docx/i.test(k[1])?'word':'excel',macro:/xlsm/i.test(k[1]),buf:await files[0].arrayBuffer(),text:$('ai').value}}catch(_){}runBack()}
+  aiKeep=null;raw4=false;if(texts.length){$('ai').value=texts.join('\n\n');const k=files.length===1&&/\.(docx|xlsx|xlsm)$/i.exec(files[0].name);if(k)try{aiKeep={kind:/docx/i.test(k[1])?'word':'excel',macro:/xlsm/i.test(k[1]),buf:await files[0].arrayBuffer(),text:$('ai').value,w:lastWord?.view?lastWord:null,x:lastXl?.grid?lastXl:null}}catch(_){}lastWord=lastXl=null;runBack()}
   $('msgAi').textContent=(texts.length?`Đã đọc ${texts.length} file câu trả lời của AI và điền lại tên thật.`:'')+(bad.length?' File '+bad.join(' File '):'');
 }
 $('aiFile').addEventListener('change',e=>{loadAi(e.target.files).finally(()=>e.target.value='')});
