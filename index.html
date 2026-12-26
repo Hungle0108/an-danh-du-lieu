@@ -1092,7 +1092,7 @@ function resume(){try{
   reg={labels:new Map(d.reg.labels),cnt:d.reg.cnt||{},letters:d.reg.letters||0,info:new Map(d.reg.info)};
   const t=new Date(d.t);$('msg').textContent=`Đã mở lại phiên làm việc lúc ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}. Phiên tự xóa khi đóng thẻ.`;
   return true}catch(e){return false}}
-function fresh(text,note,w){word=w||null;wordWhy='';hist=[];lastSig=null;$('src').value=text;sheetCap=12000;mapCap=300;flip=new Set();pins=[];manual=[];reg=newReg();$('ai').value='';$('msg').textContent=note||'';run()}
+function fresh(text,note,w,x){word=w||null;wordWhy='';xl=x||null;xlWhy='';hist=[];lastSig=null;$('src').value=text;sheetCap=12000;mapCap=300;flip=new Set();pins=[];manual=[];reg=newReg();$('ai').value='';$('msg').textContent=note||'';run()}
 try{custom=(localStorage.getItem('andanh-custom')||'').split('\n')}catch(e){}
 $('custom').value=custom.join('\n');
 
@@ -1276,7 +1276,11 @@ selbar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!s
   addManual(selText,b.dataset.t,selPos);selText='';selPos=null;getSelection().removeAllRanges();hideSel()});
 
 const wordOk=()=>!!word&&!!res&&clean($('src').value)===word.text;
-function wordNote(){const p=$('fmt');p.textContent=!$('src').value.trim()?'':wordOk()?'Nút Lưu file Word giữ nguyên định dạng của file bạn mở, chỉ thay chỗ đã che.'+(word.pics?` ${word.pics} ảnh, biểu đồ được thay bằng khung xám cùng cỡ vì công cụ không che được chữ trong ảnh.`:'')+' Đường liên kết trở thành chữ thường; phần sửa đang theo dõi được chấp nhận hết.'
+const xlOk=()=>!!xl&&!!res&&clean($('src').value)===xl.text;
+function wordNote(){const p=$('fmt');
+  if($('src').value.trim()&&/^--- Trang tính: /m.test($('src').value)){p.textContent=xlOk()?'Nút Lưu file Excel giữ nguyên định dạng của file bạn mở, chỉ thay chỗ đã che. Công thức có dùng ô đã che, chữ hoặc file khác được đổi thành kết quả của nó.'+(xl.dropped?` ${xl.dropped} ảnh, biểu đồ, khung chữ được bỏ ra.`:'')+(xl.notes?' Ghi chú gắn trên ô được bỏ ra.':'')
+    :'Nút Lưu file Excel tạo file đơn giản, không giữ định dạng gốc, vì '+(xl?'chữ đã được sửa trên trang. Muốn giữ định dạng, hãy sửa trong Excel rồi mở lại file.':(xlWhy||wordWhy||'chỉ giữ được khi mở một file .xlsx')+'.');return}
+  p.textContent=!$('src').value.trim()?'':wordOk()?'Nút Lưu file Word giữ nguyên định dạng của file bạn mở, chỉ thay chỗ đã che.'+(word.pics?` ${word.pics} ảnh, biểu đồ được thay bằng khung xám cùng cỡ vì công cụ không che được chữ trong ảnh.`:'')+' Đường liên kết trở thành chữ thường; phần sửa đang theo dõi được chấp nhận hết.'
   :'Nút Lưu file Word tạo file đơn giản, không giữ định dạng gốc, vì '+(word?'chữ đã được sửa trên trang. Muốn giữ định dạng, hãy sửa trong Word rồi mở lại file.':(wordWhy||'chỉ giữ được khi mở một file .docx')+'.')}
 function gate(){const on=$('ok').checked&&!!(res&&res.out.trim());['copyOut','dlOut','xlOut'].forEach(i=>$(i).disabled=!on)}
 $('ok').addEventListener('change',gate);
@@ -1365,7 +1369,7 @@ async function save(name,make,btn){
   btn.disabled=false;setTimeout(()=>btn.textContent=old,1800);
 }
 $('dlOut').addEventListener('click',e=>save('ban-gui-AI.docx',async()=>{if(wordOk()){let b=null;try{b=await wordSave(word,res)}catch(_){}if(b)return b;word=null;wordWhy='file này có phần công cụ chưa ghi lại được';wordNote()}return docx(wparas(res?res.parts.map(x=>x.lab?{t:`[${x.lab}]`,st:'lab'}:{t:x.t}):[]))},e.currentTarget));
-$('xlOut').addEventListener('click',e=>save('ban-gui-AI.xlsx',()=>sheetOut(res?res.out:''),e.currentTarget));
+$('xlOut').addEventListener('click',e=>save('ban-gui-AI.xlsx',async()=>{if(xlOk()){let b=null;try{b=await excelSave(xl,res)}catch(_){}if(b)return b;xl=null;xlWhy='file này có phần công cụ chưa ghi lại được';wordNote()}return sheetOut(res?res.out:'')},e.currentTarget));
 $('dlMap').addEventListener('click',e=>save(`bang-doi-chieu-${stamp()}.docx`,()=>mapDocx(res?res.rows:[]),e.currentTarget));
 $('xlBack').addEventListener('click',e=>save('ket-qua-da-dien-ten.xlsx',()=>sheetOut(mdTabs(backText())),e.currentTarget));
 $('dlBack').addEventListener('click',e=>save('ket-qua-da-dien-ten.docx',()=>docx(wparas([{t:backText()}])),e.currentTarget));
@@ -1485,12 +1489,15 @@ function wordRead(d,ctx){
   return o;
 }
 
-async function wordOpen(buf){
-  const idx=await zipIndex(buf);
+async function pkg(buf){
+  const idx=await zipIndex(buf),read=n=>zipRead(buf,idx[n]);
   const dirOf=p=>p.replace(/[^/]*$/,''),join=(base,t)=>{if(t[0]==='/')return t.slice(1);const o=[];for(const x of (base+t).split('/'))x==='..'?o.pop():x!=='.'&&o.push(x);return o.join('/')};
-  const relsOf=async p=>{const f=dirOf(p)+'_rels/'+p.slice(dirOf(p).length)+'.rels',out={};if(!idx[f])return out;
-    for(const r of xmlDoc(await zipRead(buf,idx[f])).getElementsByTagName('*'))if(r.localName==='Relationship')out[r.getAttribute('Id')]={kind:r.getAttribute('Type').split('/').pop(),to:r.getAttribute('TargetMode')==='External'?null:join(dirOf(p),r.getAttribute('Target'))};return out};
-  const main=Object.values(await relsOf('')).find(r=>r.kind==='officeDocument')?.to||'word/document.xml';
+  const rels=async p=>{const f=dirOf(p)+'_rels/'+p.slice(dirOf(p).length)+'.rels',out={};if(!idx[f])return out;
+    for(const r of xmlDoc(await read(f)).getElementsByTagName('*'))if(r.localName==='Relationship')out[r.getAttribute('Id')]={kind:r.getAttribute('Type').split('/').pop(),to:r.getAttribute('TargetMode')==='External'?null:join(dirOf(p),r.getAttribute('Target'))};return out};
+  return {idx,read,rels,main:async k=>Object.values(await rels('')).find(r=>r.kind===k)?.to};
+}
+async function wordOpen(buf){
+  const {idx,rels:relsOf,main:mainOf}=await pkg(buf),main=await mainOf('officeDocument')||'word/document.xml';
   if(!idx[main])throw new Error('bad');
   const parts=[],mr=await relsOf(main),kept=new Set(Object.keys(WKIND));
   const add=async(path,kind,id,name,rels)=>{const d=xmlDoc(await zipRead(buf,idx[path]));parts.push({kind,id,name,d,...wordClean(d,rels,kind==='main'?kept:new Set())})};
@@ -1542,6 +1549,123 @@ async function wordSave(w,res){
     return flat(again.text)===flat(clean(res.out))?blob:null;
   }finally{for(const [n,t] of old)n.textContent=t}
 }
+// ---- Excel files that keep their look: same idea as Word. Cell text on the page is tied to its cell; a copy of the opened file gets the labels ----
+const XDEC=s=>s.replace(/&(?:#x([\da-f]+)|#(\d+)|(lt|gt|quot|apos|amp));/gi,(m,h,d,n)=>h?String.fromCodePoint(parseInt(h,16)):d?String.fromCodePoint(+d):{lt:'<',gt:'>',quot:'"',apos:"'",amp:'&'}[n.toLowerCase()]);
+const colNo=s=>{let n=0;for(const c of s)n=n*26+c.charCodeAt(0)-64;return n-1};
+const oneLine=v=>clean(String(v??'')).replace(/\s*[\r\n\t]+\s*/g,' ').trim();
+// what a cell shows; a number the format hides or shortens (blank, 7.9E+10) is shown in full, because the saved copy still holds it
+function cellShow(c){if(!c||c.v==null||c.t==='z'||c.t==='e')return '';const w=XLSX.utils.format_cell(c,c.v,{});return c.t==='n'&&(!String(w).trim()||/\dE[+-]?\d/i.test(w))?String(c.v):w}
+function sheetRead(wb){
+  const o={t:'',s:[],e:[],r:[],c:[],tabs:[],f:[],skip:false};const secs=[];let len=0;
+  wb.SheetNames.forEach((n,si)=>{const ws=wb.Sheets[n],rows=new Map(),f=new Map(),from=ws['!ref']?XLSX.utils.decode_range(ws['!ref']).s.c:0,name=clean(n);
+    for(const k in ws){if(k[0]==='!')continue;const c=ws[k];if(c.f!=null)f.set(k,c.F?null:c.f);const t=oneLine(cellShow(c));if(!t)continue;const a=XLSX.utils.decode_cell(k);if(!rows.has(a.r))rows.set(a.r,[]);rows.get(a.r).push([a.c,t])}
+    const tab={name:n,s:0,e:0,a:o.s.length,b:o.s.length};o.tabs.push(tab);o.f.push(f);if(!rows.size)return;
+    let head=(secs.length?'\n\n':'')+'--- Trang tính: ';tab.s=len+head.length;tab.e=tab.s+name.length;head+=name+' ---';secs.push(head);len+=head.length;
+    for(const r of [...rows.keys()].sort((x,y)=>x-y)){let at=from,l='\n';for(const [c,t] of rows.get(r).sort((x,y)=>x[0]-y[0])){while(at<c){l+='\t';at++}o.s.push(len+l.length);l+=t;o.e.push(len+l.length);o.r.push(r);o.c.push(c)}secs.push(l);len+=l.length}
+    tab.b=o.s.length});
+  o.t=secs.join('');return o}
+
+async function excelOpen(buf,o){
+  const p=await pkg(buf),wbPath=await p.main('officeDocument')||'xl/workbook.xml',wr=await p.rels(wbPath);if(!p.idx[wbPath])return null;
+  const d=xmlDoc(await p.read(wbPath)),tabs=[];let dropped=0;
+  for(const s of d.getElementsByTagName('sheet')){const r=wr[s.getAttribute('r:id')];tabs.push({path:r&&r.kind==='worksheet'?r.to:null,state:s.getAttribute('state')})}
+  if(!tabs.length||tabs.length!==o.tabs.length)return null;
+  for(const n in p.idx)if(/drawings\/drawing[^/]*\.xml$/.test(n))dropped+=((await p.read(n)).match(/<(?:\w+:)?(?:twoCell|oneCell|absolute)Anchor\b/g)||[]).length;
+  const notes=Object.keys(p.idx).some(n=>/comments/i.test(n));
+  return {p,d,wr,tabs,o,dropped,notes,text:clean(o.t)}
+}
+
+const FBAD=/^(INDIRECT|OFFSET|CELL|INFO|GETPIVOTDATA|RTD|WEBSERVICE|HYPERLINK|SHEET|SHEETS|FORMULATEXT)$/i;
+const FREF=/(?<![\p{L}\d_.$'!])(?:('(?:[^']|'')+'|[\p{L}\d_.]+)!)?(?:\$?([A-Z]{1,3})\$?(\d+)(?::\$?([A-Z]{1,3})\$?(\d+))?|\$?([A-Z]{1,3}):\$?([A-Z]{1,3})|\$?(\d+):\$?(\d+))(?![\p{L}\d_(.!])/gu;
+// a formula stays live only when it is plain arithmetic on cells that were not hidden; otherwise its result is kept as a value
+function plainFormula(f,here,hits){
+  let ok=true;
+  let s=f.replace(/"((?:[^"]|"")*)"/g,(m,x)=>{if(x.length>3)ok=false;return ' '});
+  if(!ok)return false;
+  s=s.replace(FREF,(m,sh,c1,r1,c2,r2,k1,k2,l1,l2)=>{const name=sh?sh.replace(/^'|'$/g,'').replace(/''/g,"'"):null;if(name&&/[\[\]:]/.test(name)||hits&&!hits(name,c1||k1?colNo(c1||k1):0,r1||l1?(r1||l1)-1:0,c2||k2?colNo(c2||k2):c1?colNo(c1):16383,r2||l2?(r2||l2)-1:r1?r1-1:1048575))ok=false;return ' 1 '});
+  if(!ok||/[\[\]{}#@!']/.test(s))return false;
+  for(const m of s.matchAll(/[\p{L}_\\][\p{L}\d_.]*(\s*\()?/gu)){if(!m[1]){if(!/^(TRUE|FALSE)$/i.test(m[0]))return false}else if(FBAD.test(m[0].replace(/\s*\($/,'').replace(/^_xlfn\.(_xlws\.)?/,'')))return false}
+  return true}
+
+// puts labels into a text cell without touching its line breaks or the bold/colour of the other words
+function maskString(si,shown,cuts,flat){
+  const body=si.replace(/<rPh\b[\s\S]*?<\/rPh>|<phoneticPr\b[^>]*\/>|<phoneticPr\b[\s\S]*?<\/phoneticPr>/g,''),T=[...body.matchAll(/<t\b[^>]*?(?:\/>|>([\s\S]*?)<\/t>)/g)],txt=T.map(m=>XDEC(m[1]||'')),raw=txt.join('');
+  const simple=`<t xml:space="preserve">${X(flat)}</t>`;let t='';const at=[];
+  for(const m of raw.matchAll(/\s*[\r\n\t]+\s*|&#?\w+;|\P{M}\p{M}*|\p{M}+/gu)){const c=/[\r\n\t]/.test(m[0])?' ':clean(m[0]);for(let i=0;i<c.length;i++)at.push([m.index+Math.min(i,m[0].length-1),m.index+(i===c.length-1?m[0].length:Math.min(i+1,m[0].length))]);t+=c}
+  const lead=t.length-t.trimStart().length;if(t.trim()!==shown)return simple;
+  const R=cuts.map(([a,b,l])=>[at[a+lead][0],at[b-1+lead][1],l]);let p=0,o='',last=0;
+  T.forEach((m,i)=>{const a=p,b=p+txt[i].length;let x='',q=a;for(const [s,e,l] of R){if(e<=a||s>=b)continue;x+=raw.slice(q,Math.max(q,s))+(s>=a?`[${l}]`:'');q=Math.min(b,e)}x+=raw.slice(q,b);p=b;o+=body.slice(last,m.index)+`<t xml:space="preserve">${X(x)}</t>`;last=m.index+m[0].length});
+  return o+body.slice(last)}
+
+const XKEEP=setOf('sheetPr dimension sheetViews sheetFormatPr cols sheetData autoFilter mergeCells conditionalFormatting printOptions pageMargins pageSetup rowBreaks colBreaks ignoredErrors tableParts');
+const SSNS='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+async function excelSave(x,res){
+  const {p,o,tabs}=x,H1='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',files=[],types=[],wbRel=[],rel=(id,kind,to)=>`<Relationship Id="${id}" Type="${RELNS}/${kind}" Target="${to}"/>`,rels=s=>`${H1}<Relationships xmlns="${PKG}relationships">${s}</Relationships>`;
+  const ents=[];res.parts.forEach((q,i)=>{if(q.lab)ents.push([res.parts[i-1].s+res.parts[i-1].t.length,res.parts[i+1].s,q.lab])});
+  // which cells hold a label
+  let k=0;const within=(s,e)=>{while(k<ents.length&&ents[k][1]<=s)k++;const c=[];for(let j=k;j<ents.length&&ents[j][0]<e;j++)c.push([Math.max(s,ents[j][0])-s,Math.min(e,ents[j][1])-s,ents[j][2],ents[j][0]>=s]);return c};
+  const put=(t,c)=>{let r='',q=0;for(const [a,b,l,first] of c){r+=t.slice(q,a)+(first?`[${l}]`:'');q=b}return r+t.slice(q)};
+  const names=[],masks=[],cols=[],used=new Set();
+  tabs.forEach((tb,i)=>{const t=o.tabs[i];const c=t.e>t.s?within(t.s,t.e):[];let n=c.length?put(o.t.slice(t.s,t.e),c).replace(/\[/g,'(').replace(/\]/g,')').slice(0,31):t.name,b=n,j=2;while(used.has(n.toLowerCase()))n=b.slice(0,27)+' '+j++;used.add(n.toLowerCase());names.push(n);
+    const M=new Map(),C=new Map();for(let q=t.a;q<t.b;q++){const w=within(o.s[q],o.e[q]);if(!w.length)continue;const shown=o.t.slice(o.s[q],o.e[q]);M.set(XLSX.utils.encode_cell({r:o.r[q],c:o.c[q]}),{shown,cuts:w,flat:put(shown,w)});if(!C.has(o.c[q]))C.set(o.c[q],[]);C.get(o.c[q]).push(o.r[q])}
+    masks.push(M);cols.push(C)});
+  const tabNo=new Map(o.tabs.map((t,i)=>[t.name.toLowerCase(),i]));
+  const free=here=>(name,c1,r1,c2,r2)=>{const i=name==null?here:tabNo.get(name.toLowerCase());if(i==null||name!=null&&names[i]!==o.tabs[i].name||!tabs[i].path)return false;
+    for(const [c,rows] of cols[i]){if(c<c1||c>c2)continue;let a=0,b=rows.length;while(a<b){const m=(a+b)>>1;rows[m]<r1?a=m+1:b=m}if(rows[a]<=r2)return false}return true};
+  const real=res.rows.flatMap(r=>r.orig).filter(v=>v.length>3).map(v=>v.toLowerCase()),seen=new Map();let hid=0;
+  const hide=v=>{if(!/[^\x00-\x7f]|\s|@|\d{8}/.test(v))return v;if(!seen.has(v)){const c=clean(v).toLowerCase();seen.set(v,real.some(n=>c.includes(n))?'Mục '+(++hid):v)}return seen.get(v)};
+  const sweep=root=>{for(const e of [root,...root.getElementsByTagName('*')])for(const a of [...e.attributes]){if(/\/relationships$/.test(a.namespaceURI||'')&&e.nodeName!=='tablePart')e.removeAttributeNode(a);else if(a.value.length>3&&!a.nodeName.startsWith('xmlns')){const v=hide(a.value);if(v!==a.value)a.value=v}}};
+  const ser=n=>new XMLSerializer().serializeToString(n);
+  // shared strings: only the ones still used go into the copy
+  const sst=Object.values(x.wr).find(r=>r.kind==='sharedStrings')?.to,old=[];
+  if(sst&&p.idx[sst]){const s=await p.read(sst);for(const m of s.matchAll(/<si\b[^>]*?(?:\/>|>([\s\S]*?)<\/si>)/g))old.push(m[1]||'')}
+  const str=[],strAt=new Map(),addStr=s=>{let i=strAt.get(s);if(i==null){i=str.length;str.push(s);strAt.set(s,i)}return i};
+  let tableNo=0;const list=[];
+  for(let i=0;i<tabs.length;i++){if(!tabs[i].path)continue;
+    const src=await p.read(tabs[i].path),a=src.search(/<sheetData\b/),z=src.indexOf('</sheetData>');if(a<0)return null;
+    const data=z<0?'':src.slice(src.indexOf('>',a)+1,z),M=masks[i],F=o.f[i],ok=free(i);let left=M.size,bad=false;
+    const cells=data.replace(/<!--[\s\S]*?-->/g,'').replace(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g,(m,at,inn)=>{
+      const r=/\br="([A-Z]+\d+)"/.exec(at)?.[1];if(!r){bad=true;return ''}
+      const s=/\bs="\d+"/.exec(at)?.[0],t=/\bt="(\w+)"/.exec(at)?.[1]||'n',h=`<c r="${r}"${s?' '+s:''}`;if(inn==null)return h+'/>';
+      const v=/<v\b[^>]*>([\s\S]*?)<\/v>/.exec(inn)?.[1],si=t==='s'?old[+v]:t==='inlineStr'?(/<is\b[^>]*>([\s\S]*?)<\/is>/.exec(inn)?.[1]||''):null,k=M.get(r);
+      if(k){left--;return `${h} t="s"><v>${addStr(si!=null?maskString(si,k.shown,k.cuts,k.flat):`<t xml:space="preserve">${X(k.flat)}</t>`)}</v></c>`}
+      if(si!=null)return `${h} t="s"><v>${addStr(si.replace(/<rPh\b[\s\S]*?<\/rPh>|<phoneticPr\b[^>]*\/>/g,''))}</v></c>`;
+      const f=F.get(r),keep=f&&/<f\b/.test(inn)&&plainFormula(f,i,ok);
+      return `${h}${t==='n'?'':` t="${t}"`}>${keep?`<f>${X(f)}</f>`:''}${v!=null?`<v>${v}</v>`:''}</c>`});
+    if(bad||left)return null;
+    const d=xmlDoc(src.slice(0,a)+'<sheetData/>'+(z<0?src.slice(src.indexOf('>',a)+1):src.slice(z+12))),root=d.documentElement;
+    for(const e of [...root.childNodes])if(e.nodeType===1&&!XKEEP.has(e.nodeName))off(e);else if(e.nodeType===8)off(e);
+    for(const e of [...root.getElementsByTagName('extLst'),...root.getElementsByTagName('filterColumn'),...root.getElementsByTagName('sortState')])off(e);
+    root.getElementsByTagName('sheetPr')[0]?.removeAttribute('codeName');
+    for(const e of [...root.getElementsByTagName('cfRule')])if(e.hasAttribute('text')||[...e.getElementsByTagName('formula')].some(f=>!plainFormula(f.textContent,i,null)))off(e);
+    for(const e of [...root.getElementsByTagName('conditionalFormatting')])if(!e.getElementsByTagName('cfRule').length)off(e);
+    // tables (banded rows): column names must repeat the header cells
+    const sr=await p.rels(tabs[i].path);let my='';
+    for(const e of [...root.getElementsByTagName('tablePart')]){const id=e.getAttribute('r:id'),to=sr[id]?.to;if(!to||!p.idx[to]){off(e);continue}
+      const td=xmlDoc(await p.read(to)),t=td.documentElement,n=++tableNo,ref=XLSX.utils.decode_range(t.getAttribute('ref'));
+      for(const g of ['extLst','filterColumn','sortState','calculatedColumnFormula','totalsRowFormula','xmlColumnPr'])for(const y of [...t.getElementsByTagName(g)])off(y);
+      for(const g of ['comment','connectionId','tableType','insertRow'])t.removeAttribute(g);
+      const cn=new Set();[...t.getElementsByTagName('tableColumn')].forEach((c,j)=>{['uniqueName','queryTableFieldId','totalsRowLabel','totalsRowFunction'].forEach(g=>c.removeAttribute(g));
+        const m=M.get(XLSX.utils.encode_cell({r:ref.s.r,c:ref.s.c+j}));if(m&&t.getAttribute('headerRowCount')!=='0')c.setAttribute('name',m.flat);if(cn.has(c.getAttribute('name').toLowerCase()))bad=true;cn.add(c.getAttribute('name').toLowerCase())});
+      sweep(t);t.setAttribute('id',n);t.setAttribute('name','Bang'+n);t.setAttribute('displayName','Bang'+n);
+      files.push({name:`xl/tables/table${n}.xml`,data:H1+ser(t)});types.push([`/xl/tables/table${n}.xml`,'table']);my+=rel('rId'+n,'table',`../tables/table${n}.xml`);e.setAttributeNS(RELNS,'r:id','rId'+n)}
+    if(bad)return null;
+    const tp=root.getElementsByTagName('tableParts')[0];if(tp){const n=tp.getElementsByTagName('tablePart').length;n?tp.setAttribute('count',n):off(tp)}
+    sweep(root);const no=list.length+1;
+    files.push({name:`xl/worksheets/sheet${no}.xml`,data:H1+ser(root).replace(/<sheetData[^>]*\/>/,()=>`<sheetData>${cells}</sheetData>`)});types.push([`/xl/worksheets/sheet${no}.xml`,'worksheet']);wbRel.push(rel('rId'+no,'worksheet',`worksheets/sheet${no}.xml`));
+    if(my)files.push({name:`xl/worksheets/_rels/sheet${no}.xml.rels`,data:rels(my)});list.push(i)}
+  if(!list.length)return null;
+  files.push({name:'xl/sharedStrings.xml',data:`${H1}<sst xmlns="${SSNS}" uniqueCount="${str.length}">${str.map(s=>`<si>${s}</si>`).join('')}</sst>`});types.push(['/xl/sharedStrings.xml','sharedStrings']);wbRel.push(rel('rIdS','sharedStrings','sharedStrings.xml'));
+  for(const kind of ['styles','theme']){const to=Object.values(x.wr).find(r=>r.kind===kind)?.to;if(!to||!p.idx[to])continue;const d=xmlDoc(await p.read(to));if(kind==='theme'&&d.getElementsByTagName('a:blip').length)continue;
+    for(const e of [...d.documentElement.childNodes])if(e.nodeName==='extLst')off(e);sweep(d.documentElement);const f=kind==='theme'?'theme/theme1.xml':'styles.xml';files.push({name:'xl/'+f,data:H1+ser(d.documentElement)});types.push(['/xl/'+f,kind]);wbRel.push(rel('rId'+kind,kind,f))}
+  const d=x.d,same=list.length===tabs.length&&names.every((n,i)=>n===o.tabs[i].name),q=s=>X(s),view=d.getElementsByTagName('workbookView')[0],act=same?view?.getAttribute('activeTab'):null;
+  const dn=same?[...d.getElementsByTagName('definedName')].filter(e=>/^_xlnm\.(Print_Area|Print_Titles|_FilterDatabase)$/.test(e.getAttribute('name'))&&!/[\[#]/.test(e.textContent)).map(e=>`<definedName name="${e.getAttribute('name')}"${e.hasAttribute('localSheetId')?` localSheetId="${+e.getAttribute('localSheetId')}"`:''}${e.getAttribute('hidden')==='1'?' hidden="1"':''}>${q(e.textContent)}</definedName>`).join(''):'';
+  files.push({name:'xl/workbook.xml',data:`${H1}<workbook xmlns="${SSNS}" xmlns:r="${RELNS}"><workbookPr${/^(1|true)$/.test(d.getElementsByTagName('workbookPr')[0]?.getAttribute('date1904')||'')?' date1904="1"':''}/><bookViews><workbookView${act?` activeTab="${+act}"`:''}/></bookViews><sheets>${list.map((i,n)=>`<sheet name="${q(names[i])}" sheetId="${n+1}"${/^(hidden|veryHidden)$/.test(tabs[i].state||'')?` state="${tabs[i].state}"`:''} r:id="rId${n+1}"/>`).join('')}</sheets>${dn?`<definedNames>${dn}</definedNames>`:''}</workbook>`});
+  files.push({name:'xl/_rels/workbook.xml.rels',data:rels(wbRel.join(''))});
+  const CT=k=>k==='theme'?'application/vnd.openxmlformats-officedocument.theme+xml':`application/vnd.openxmlformats-officedocument.spreadsheetml.${k}+xml`;
+  const blob=await zip([{name:'[Content_Types].xml',data:`${H1}<Types xmlns="${PKG}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${types.map(([n,k])=>`<Override PartName="${n}" ContentType="${CT(k)}"/>`).join('')}</Types>`},{name:'_rels/.rels',data:rels(rel('rId1','officeDocument','xl/workbook.xml'))},...files]);
+  const again=sheetRead(XLSX.read(new Uint8Array(await blob.arrayBuffer()),{type:'array',cellDates:true,xlfn:true})).t,flat=s=>s.replace(/[\s\[\]()]+/g,'');
+  return flat(again)===flat(clean(res.out))?blob:null}
 const libs={};
 // the offline copy of this page carries the libraries inside it (<script type="text/plain" id="lib-NAME">)
 function lib(name,url){return libs[name]||(libs[name]=new Promise((ok,no)=>{const sc=document.createElement('script');const emb=document.getElementById('lib-'+name);sc.src=emb?URL.createObjectURL(new Blob([Uint8Array.from(atob(emb.textContent.trim()),c=>c.charCodeAt(0))],{type:'text/javascript'})):url;sc.onload=ok;sc.onerror=()=>{delete libs[name];no(new Error('lib'))};document.head.append(sc)}))}
@@ -1601,21 +1725,20 @@ async function readSheet(buf,csv){
   let wb;
   if(csv){const b=new Uint8Array(buf);let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(_){t=new TextDecoder('windows-1258').decode(b)}
     wb=XLSX.read(t.replace(/^\uFEFF/,''),{type:'string',cellDates:true})}
-  else wb=XLSX.read(new Uint8Array(buf),{type:'array',cellDates:true});
+  else wb=XLSX.read(new Uint8Array(buf),{type:'array',cellDates:true,xlfn:true});
   // one line per row, one tab between cells; line breaks and tabs inside a cell become spaces so rows never break
   hiddenTabs.push(...wb.SheetNames.filter((n,i)=>wb.Workbook?.Sheets?.[i]?.Hidden));
-  const secs=wb.SheetNames.map(n=>{const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:'',blankrows:false});
-    const body=rows.map(row=>row.map(c=>String(c??'').replace(/\s*[\r\n\t]+\s*/g,' ').trim()).join('\t').replace(/\t+$/,'')).filter(l=>l.trim()).join('\n');
-    return body?`--- Trang tính: ${n} ---\n${body}`:''}).filter(Boolean);
-  if(!secs.length)throw new Error('empty');
-  return secs.join('\n\n');
+  const o=sheetRead(wb);
+  if(!o.t)throw new Error('empty');
+  if(!csv)try{lastXl=await excelOpen(buf,o)}catch(_){lastXl=null}
+  return o.t;
 }
 function xmlLines(xml,para,run){
   const d=new DOMParser().parseFromString(xml,'application/xml');const out=[];
   for(const p of d.getElementsByTagName(para)){let t='';const walk=n=>{for(const c of n.childNodes){if(c.nodeName===run)t+=c.textContent;else if(/:(tab)$/.test(c.nodeName))t+='\t';else if(/:(br|cr|line-break)$/.test(c.nodeName))t+='\n';else if(c.nodeName!==para&&c.childNodes.length)walk(c)}};walk(p);out.push(t)}
   return out.join('\n');
 }
-let lastWord=null,word=null,wordWhy='';// word: the opened .docx, kept in this tab only, for saving with its look
+let lastXl=null,xl=null,xlWhy='',lastWord=null,word=null,wordWhy='';// word: the opened .docx, kept in this tab only, for saving with its look
 async function readZipDoc(buf,ext){
   const idx=await zipIndex(buf);
   if(ext==='pptx'){
@@ -1657,13 +1780,13 @@ async function readFile(f,say){
 }
 async function loadFiles(files){
   files=[...files];if(!files.length)return;
-  const msg=$('msg');const texts=[],bad=[];hiddenTabs=[];lastWord=null;
+  const msg=$('msg');const texts=[],bad=[];hiddenTabs=[];lastWord=lastXl=null;
   for(const [i,f] of files.entries()){
     const say=x=>msg.textContent=`Đang đọc file ${files.length>1?(i+1)+'/'+files.length+' ':''}"${f.name}"${x?', '+x:''}…`;say('');
     try{const t=(await readFile(f,say)).replace(/\r\n?/g,'\n').trim();texts.push(files.length>1?`=== Tài liệu ${texts.length+1} ===\n${t}`:t)}
     catch(err){const k=WHY[err.message]?err.message:(/lib|Failed|network|load/i.test(String(err))?'lib':'bad');bad.push(`"${f.name}" ${WHY[k]}`)}
   }
-  if(texts.length)fresh(texts.join('\n\n'),'',files.length===1?lastWord:null);if(files.length>1){wordWhy='đang mở nhiều file cùng lúc';wordNote()}lastWord=null;const ocrNote=lastOcr?' Chữ đọc từ ảnh có thể sai dấu: hãy so lại với bản gốc.':'';lastOcr=false;
+  if(texts.length)fresh(texts.join('\n\n'),'',files.length===1?lastWord:null,files.length===1?lastXl:null);if(files.length>1){wordWhy='đang mở nhiều file cùng lúc';wordNote()}lastWord=lastXl=null;const ocrNote=lastOcr?' Chữ đọc từ ảnh có thể sai dấu: hãy so lại với bản gốc.':'';lastOcr=false;
   msg.textContent=(texts.length?`Đã đọc ${texts.length} file (kể cả đầu/chân trang, ghi chú, mọi trang tính). Tên file không đưa vào bản gửi AI.${hiddenTabs.length?` Có ${hiddenTabs.length} trang tính đang ẩn trong Excel cũng được đưa vào: ${hiddenTabs.join(', ')}. Hãy xem lại, không cần thì xóa khỏi file.`:''}${ocrNote}`:'')+(bad.length?(texts.length?' ':'')+'File '+bad.join(' File '):'');
 }
 const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}`};
