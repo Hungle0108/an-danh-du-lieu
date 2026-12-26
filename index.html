@@ -273,6 +273,14 @@ body.is-xl:not(.raw) #srcView,body.is-xl #prev{height:auto;max-height:min(78vh,8
 .paper .ln{position:relative}.paper .lnx{position:absolute;display:block;border-top:1px solid #000;height:0;min-height:0!important;line-height:0;font-size:0!important}
 
 #selbar .blk{display:none}#selbar.long .blk{display:inline-flex}#selbar.long button:not(.blk){display:none}#selq{overflow-wrap:anywhere}
+
+#selbar.long>span{display:none}
+#mauBar{margin-top:10px}#mauDlg{width:min(720px,calc(100vw - 24px));max-height:86vh;overflow:auto;border:1px solid #cbd5e6;border-radius:12px;padding:20px;color:inherit}#mauDlg::backdrop{background:rgba(10,20,40,.45)}#mauDlg h2{margin:0 0 8px;font-size:20px}
+.mau{border:1px solid #dbe2ee;border-radius:8px;padding:12px;margin:0 0 12px}.mau p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;tab-size:4}#mauDlg button{min-height:44px}
+
+#back.md{white-space:normal}#back.md p{margin:0 0 8px;max-width:none}#back.md h3,#back.md h4,#back.md h5{display:block;margin:14px 0 6px;font-weight:700;line-height:1.35}#back.md h3{font-size:1.25em}#back.md h4{font-size:1.12em}#back.md h5{font-size:1em}
+#back.md table{border-collapse:collapse;margin:8px 0 12px;width:100%}#back.md th,#back.md td{border:1px solid #cbd5e6;padding:6px 9px;text-align:left;vertical-align:top;font-size:.95em}#back.md th{background:#f1f5fb}
+#back.md th,#back.md td{overflow-wrap:normal;word-break:normal;min-width:64px}#back.md table{width:auto;min-width:100%}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 
@@ -322,7 +330,9 @@ body.is-xl:not(.raw) #srcView,body.is-xl #prev{height:auto;max-height:min(78vh,8
           <button id="addBtn" class="main" type="button">Che thêm</button>
         </div>
         <div id="manualList" aria-live="polite"></div>
+        <div id="mauBar" hidden><button type="button" id="mauBtn">Xuất mẫu sai</button> <span class="small">Lưu những chỗ bạn vừa sửa thành file để cải tiến công cụ. Tên và số được thay bằng dữ liệu giả.</span></div>
       </div>
+      <dialog id="mauDlg" aria-labelledby="mauH"><h2 id="mauH">Mẫu sai để cải tiến công cụ</h2><p>Tên và số công cụ nhận ra đã được thay bằng dữ liệu giả. <b>Hãy đọc kỹ từng mẫu</b>: nếu còn thông tin thật thì bỏ mẫu đó. Chỗ che nhầm được giữ nguyên chữ gốc. File chỉ lưu trên máy bạn, trang không gửi đi đâu.</p><p id="mauNone">Chưa có chỗ nào sai để lưu.</p><div id="mauList"></div><div class="tools"><button type="button" id="mauSave" class="main">Lưu file mẫu</button><button type="button" id="mauClose">Đóng</button></div></dialog>
       <div id="selbar" role="dialog" aria-label="Che chữ đã bôi đen"><span>Che</span><q id="selq"></q><span>là</span>
         <button type="button" data-t="doan" class="blk">Che cả đoạn</button><button type="button" class="g-p" data-t="person">Người</button><button type="button" class="g-l" data-t="place">Nơi chốn</button><button type="button" class="g-o" data-t="org">Tổ chức</button><button type="button" class="g-x" data-t="other">Khác</button>
       </div>
@@ -651,6 +661,7 @@ footer.band{border-top:1px solid var(--hair)!important;background:#fff}
     <textarea id="ai" aria-label="Câu trả lời của AI" placeholder="Dán câu trả lời của AI hoặc kéo thả file vào đây"></textarea>
     <div id="back" class="doc" aria-label="Câu trả lời đã điền lại tên thật"></div>
   </div>
+  <p id="fmtBack" class="small" role="status" style="margin:0"></p>
   <p id="msgAi" class="small" role="status" style="margin:0"></p>
   <p id="mapNote" class="mapnote" hidden></p>
 </div></section>
@@ -677,7 +688,7 @@ for(const x of ['văn phòng','văn bản','văn thư','văn hóa','văn kiện'
 for(const x of [...NOT_NAMES])NOT_NAMES.add(x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d'));
 const tc=t=>t.charAt(0)+t.slice(1).toLowerCase();
 const HONSET=new Set(['ông','bà','anh','chị','cô','chú','bác','cháu','em','đ/c','đc']);
-const COLS=[[/^(bank account|account (no|number)|acc(ount)? no)/i,'stk'],[/^(date of birth|birth ?day|dob)/i,'dob'],[/^(address|dia chi)/i,'addr'],[/^(id (card|no|number)|citizen id)/i,'cccd'],[/^mã số$/i,'code'],[/^(mã (số )?(nv|nhân viên|nhân sự|đtv|điện thoại viên|nlđ|người lao động|thẻ|chấm công)(?!\p{L})|ms ?nv|ma (so )?(nv|nhan vien|dtv)|user|tên (đăng nhập|truy cập|user)|tài khoản (tổng đài|đăng nhập|user)|(employee|staff) (id|code|no)|agent|ext(ension)?(?!\p{L})|(số )?máy lẻ)/iu,'code'],[/^(họ|tên|nhân viên|nhân sự|điện thoại viên|người lao động|nlđ(?!\p{L})|đtv(?!\p{L})|nv(?!\p{L})|người (phụ thuộc|liên hệ|duyệt|lập|ký|thụ hưởng|trực|làm|gửi|thay|đổi|phụ trách|thực hiện|giao|báo cáo|kiểm tra|bàn giao|đại diện|vi phạm)|nhân sự trực|thành viên|hvt(?!\p{L})|h\.v\.t|phụ trách|leader|chủ (tài khoản|tk)|thụ hưởng|họ đệm|trưởng (nhóm|ca|phòng)|tổ trưởng|quản lý trực tiếp|ho (va |& ?)?ten|ten( nhan vien| nv)?$|nhan vien|full ?name|name|employee|agent name)(?! *(mới|nghỉ|đơn vị|dự án|công ty|phòng|ngân hàng|bộ phận|chức|ca|file|sản phẩm|gói|nhóm|kênh|chi nhánh|khách sạn|hàng))/iu,'custom'],[/^(họ (và )?tên|họ tên chủ hộ|chủ hộ|người (đề nghị|khiếu nại|nhận)|tên (người|học sinh|cán bộ|hộ))/i,'custom'],[/^(địa chỉ|nơi ở|thường trú|tạm trú|chỗ ở|quê quán)/i,'addr'],[/^(số )?(cccd|cmnd|căn cước|định danh|danh tính|hộ chiếu|giấy tờ|can cuoc|passport)/i,'cccd'],[/^(số )?(điện thoại|đt(?!v)|sđt|di động|dien thoai|sdt|phone|mobile|liên lạc|zalo)/i,'phone'],[/^(ngày|năm|ngày,? tháng,? năm) sinh/i,'dob'],[/^e-?mail/i,'email'],[/^(số )?(tài khoản|stk|tk(?!\p{L})|tai khoan)/iu,'stk'],[/^(mã số thuế|mst)/i,'mst'],[/^(ns|n\/s|sinh ngày)$/i,'dob'],[/^(số |mã )?(sổ )?(bhyt|bhxh|thẻ bhyt|bảo hiểm)/i,'cccd'],[/^(biển số|bks|biển kiểm soát)/i,'plate'],[/^dân tộc/i,'sens:dân tộc'],[/^tôn giáo/i,'sens:tôn giáo'],[/^(tình trạng sức khỏe|bệnh(?! *(viện|xá|nhân))|loại khuyết tật|dạng khuyết tật)/i,'sens:sức khỏe'],[/^(tiền án|tiền sự|án tích)/i,'sens:án tích'],[/^((tổng|mức|tiền) )*(lương|thu nhập|thưởng|phụ cấp|trợ cấp|thực (nhận|lĩnh|trả)|còn (nhận|lĩnh)|tạm ứng|khấu trừ|thuế|hoa hồng|đơn giá|số tiền|thành tiền|tổng (tiền|cộng)|luong|thuc (nhan|linh))/i,'money']];
+const COLS=[[/^(bank account|account (no|number)|acc(ount)? no)/i,'stk'],[/^(date of birth|birth ?day|dob)/i,'dob'],[/^(address|dia chi)/i,'addr'],[/^(id (card|no|number)|citizen id)/i,'cccd'],[/^mã số$/i,'code'],[/^(mã (số )?(nv|nhân viên|nhân sự|đtv|điện thoại viên|nlđ|người lao động|thẻ|chấm công)(?!\p{L})|ms ?nv|ma (so )?(nv|nhan vien|dtv)|user|tên (đăng nhập|truy cập|user)|tài khoản (tổng đài|đăng nhập|user)|(employee|staff) (id|code|no)|agent|ext(ension)?(?!\p{L})|(số )?máy lẻ)/iu,'code'],[/^(họ|tên|nhân viên|nhân sự|điện thoại viên|người lao động|nlđ(?!\p{L})|đtv(?!\p{L})|nv(?!\p{L})|người (phụ thuộc|liên hệ|duyệt|lập|ký|thụ hưởng|trực|làm|gửi|thay|đổi|phụ trách|thực hiện|giao|báo cáo|kiểm tra|bàn giao|đại diện|vi phạm)|nhân sự trực|thành viên|hvt(?!\p{L})|h\.v\.t|phụ trách|leader|chủ (tài khoản|tk)|thụ hưởng|họ đệm|trưởng (nhóm|ca|phòng)|tổ trưởng|quản lý trực tiếp|ho (va |& ?)?ten|ten( nhan vien| nv)?$|nhan vien|full ?name|name|employee|agent name)(?! *(mới|nghỉ|đơn vị|dự án|công ty|phòng|ngân hàng|bộ phận|chức|ca|file|sản phẩm|gói|nhóm|kênh|chi nhánh|khách sạn|hàng))/iu,'custom'],[/^(họ (và )?tên|họ tên chủ hộ|chủ hộ|người (đề nghị|khiếu nại|nhận)|tên (người|học sinh|cán bộ|hộ))/i,'custom'],[/^(địa chỉ|nơi ở|thường trú|tạm trú|chỗ ở|quê quán)/i,'addr'],[/^(số )?(cccd|cmnd|căn cước|định danh|danh tính|hộ chiếu|giấy tờ|can cuoc|passport)/i,'cccd'],[/^(số )?(điện thoại|đt(?!v)|sđt|di động|dien thoai|sdt|phone|mobile|liên lạc|zalo)/i,'phone'],[/^(ngày|năm|ngày,? tháng,? năm) sinh/i,'dob'],[/^e-?mail/i,'email'],[/^(số |so )?(tài khoản|stk|tk(?!\p{L})|tai khoan)/iu,'stk'],[/^(mã số thuế|mst)/i,'mst'],[/^(ns|n\/s|sinh ngày)$/i,'dob'],[/^(số |mã )?(sổ )?(bhyt|bhxh|thẻ bhyt|bảo hiểm)/i,'cccd'],[/^(biển số|bks|biển kiểm soát)/i,'plate'],[/^dân tộc/i,'sens:dân tộc'],[/^tôn giáo/i,'sens:tôn giáo'],[/^(tình trạng sức khỏe|bệnh(?! *(viện|xá|nhân))|loại khuyết tật|dạng khuyết tật)/i,'sens:sức khỏe'],[/^(tiền án|tiền sự|án tích)/i,'sens:án tích'],[/^((tổng|mức|tiền) )*(lương|thu nhập|thưởng|phụ cấp|trợ cấp|thực (nhận|lĩnh|trả)|còn (nhận|lĩnh)|tạm ứng|khấu trừ|thuế|hoa hồng|đơn giá|số tiền|thành tiền|tổng (tiền|cộng)|luong|thuc (nhan|linh))/i,'money']];
 const BIGRAM=new Set(['bình thường','bình yên','bình an','bình đẳng','bình quân','bình chọn','an toàn','an ninh','an sinh','hòa bình','hòa giải','hòa nhập','minh bạch','thành công','thành phố','thành viên','thành lập','tâm lý','tâm huyết','đức tính','hải quan','hải sản','quang cảnh','phúc lợi','hạnh phúc','lan rộng','lan tỏa','hoa quả','hoa màu','mai sau','trung bình','trung tâm','trung ương','xuân hè','thu hồi','thu nhập','thu ngân','hùng vĩ','nam bộ','tiến độ','tiến hành','tiến bộ','thắng lợi','dũng cảm','khánh thành','nghĩa vụ','tài chính','tài sản','long trọng','phong trào','cường độ','quân sự','hiền lành','linh hoạt','thanh toán','thanh tra','thanh niên','kim loại','chiến lược','chiến dịch','toàn bộ','toàn diện','hưng thịnh','thịnh vượng','vinh dự','lâm sàng','sơn hà','phương án','phương pháp','phương tiện','hương ước','quý vị','quý báu','ngọc ngà','thủy lợi','thủy sản','hoàng hôn','dương tính','hà khắc','tú tài','nhân dân','nhân viên','việt nam','ngân hàng','ngân sách','ngân quỹ','ngân khố','hoa hồng','hoa văn','hoa lợi','lan can','mai mối','hương vị','hương ước','nhung lụa','trang trại','trang phục','trang thiết','trang web','trang trọng','yến sào','yến tiệc','thảo luận','thảo nguyên','thảo dược','linh kiện','linh hồn','linh động','hạnh kiểm','loan báo','tuyết rơi','oanh tạc','cường quốc','dũng khí','hùng mạnh','khoa học','khoa phòng','mạnh mẽ','nam giới','phúc đáp','phúc khảo','quân đội','thắng cảnh','tuấn tú','vinh quang','hải đảo','lộc vừng','tài liệu','tài khoản','tài nguyên','toàn dân','toàn thể','hiếu học','đạt được','đạt chuẩn','đạt yêu','sơn nước','trung thực','bảo hiểm','bảo vệ','bảo đảm','huy động','huy chương','khánh tiết','diệu kỳ','mỹ thuật','mỹ phẩm','hải ngoại','thu thập','thu phí','thành tích','thành phần','quang vinh','dương lịch','hoàng thành','thu hút','minh chứng','phương hướng','phương thức','thanh lý','an tâm','an cư','bình luận','bình xét','đức độ','công tác','công dân','công an']);
 const SUR=['Nguyễn','Trần','Lê','Phạm','Hoàng','Huỳnh','Phan','Vũ','Võ','Đặng','Bùi','Đỗ','Hồ','Ngô','Dương','Lý','Đinh','Trịnh','Đoàn','Lâm','Mai','Cao','Lương','Tạ','Hà','Tô','Đào','Chu','Lưu','Kiều','Thái','La','Quách','Triệu','Tăng','Lục','Hứa','Châu','Trương','Đàm','Khúc','Mạc','Nông','Vi','Lò','Lại','Phùng','Âu','Thân','Doãn','Từ','Nghiêm','Vương','Diệp','Mã','Tống','Bạch','Khổng','Thạch','Lã','Hầu','Tiêu','Hàn','Ninh','Viên','Giàng','Sùng','Vàng','Thào','Mùa','Hờ','Lù','Quàng','Lường','Cầm','Tòng','Bế','Ma','Ksor','Rơ','Siu','Nay','Rah','Y','Lô','Ngân','Sầm','Kpă','Kpuih','Rcom','Niê','Giáp','Kha','Mông','Lèo','Đèo','Hà','Lục'];
 const na=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');
@@ -829,7 +840,7 @@ function extra(text,push){
   const P=(s,e)=>push('person',s,e),g1=(re,ty,ok)=>each(re,text,m=>{const i=m.indices[1]||m.indices[2];if(i&&(!ok||ok(m,i)))push(ty,i[0],i[1])});
   each(XR.low,text,(m,s)=>{
     const [,a,b,c,d]=m;if([a,b,c].every(w=>/^\p{Lu}/u.test(w)))return;
-    const la=a.toLowerCase(),nb=na(b).toLowerCase(),nc=na(c).toLowerCase(),vt=nb==='van'||nb==='thi',strong=STRONG.includes(la)||STRONGU.includes(la);
+    if(/^(?:tran trong cam|ho bao)(?!\p{L})/iu.test(m[0]))return;const la=a.toLowerCase(),nb=na(b).toLowerCase(),nc=na(c).toLowerCase(),vt=nb==='van'||nb==='thi',strong=STRONG.includes(la)||STRONGU.includes(la);
     if(!vt&&(!strong&&(/^(mã|ma|từ|tu|lại|lai|la|y|nay|vi|thân|than|be|to|ta|vang|cam|là)$/.test(la)||!GIVENL.has(c.toLowerCase()))||BIGNA.has(nb+' '+nc)||!strong&&BIGNA.has(na(la)+' '+nb)))return;
     if(vt&&/^[\x00-\x7f]+$/.test(b)&&!STRONGU.includes(la)&&BADG.has(nb+' '+nc))return;
     if(vt&&!strong&&BADG.has(nb+' '+nc))return;
@@ -946,7 +957,7 @@ function detect(text,custom=[],manual=[]){
   if(scanT!==text){scanF=scan(text);scanT=text}
   return resolve(text,scanF,custom,manual)}
 // titles and headings that hold a word which is also a surname: "hợp ĐỒNG lao động", "thanh LÝ", "tăng LƯƠNG"
-const AFTER={'đồng':/(?:^|[^\p{L}])(?:hợp|hội|cộng)[ \t]+$/iu,'lý':/(?:^|[^\p{L}])(?:thanh|quản|đại|xử|hợp|pháp|tâm|vật|địa)[ \t]+$/iu,'lương':/(?:^|[^\p{L}])(?:tăng|nâng|bảng|phiếu|ứng|chế|tính|mức|trả|tiền|quỹ|kỳ|bậc|hệ số)[ \t]+$/iu,'lục':/(?:^|[^\p{L}])(?:phụ|kỷ|mục|danh)[ \t]+$/iu,'viên':/(?:^|[^\p{L}])(?:nhân|thành|tác|học|giáo|chuyên)[ \t]+$/iu};
+const AFTER={'chế':/(?:^|[^\p{L}])(?:quy|cơ|thể|hạn|ức|biên|pháp|định)[ \t]+$/iu,'đồng':/(?:^|[^\p{L}])(?:hợp|hội|cộng)[ \t]+$/iu,'lý':/(?:^|[^\p{L}])(?:thanh|quản|đại|xử|hợp|pháp|tâm|vật|địa)[ \t]+$/iu,'lương':/(?:^|[^\p{L}])(?:tăng|nâng|bảng|phiếu|ứng|chế|tính|mức|trả|tiền|quỹ|kỳ|bậc|hệ số)[ \t]+$/iu,'lục':/(?:^|[^\p{L}])(?:phụ|kỷ|mục|danh)[ \t]+$/iu,'viên':/(?:^|[^\p{L}])(?:nhân|thành|tác|học|giáo|chuyên)[ \t]+$/iu};
 const UNIT=/(?<!\p{L})(?:BAN[ \n]+(?:CHỈ ĐẠO|CHỈ HUY|THƯỜNG VỤ|THƯỜNG TRỰC|TỔ CHỨC|CHẤP HÀNH|GIÁM ĐỐC|GIÁM HIỆU|GIÁM KHẢO|QUẢN LÝ|QUẢN TRỊ|KIỂM SOÁT|KIỂM TRA|TUYÊN GIÁO|DÂN VẬN|NỘI CHÍNH|KINH TẾ|PHÁP CHẾ|BIÊN TẬP|THƯ KÝ|THANH TRA|CÁN SỰ|ĐẠI DIỆN|TIẾP CÔNG DÂN|ĐIỀU HÀNH|TÀI CHÍNH|KẾ HOẠCH|ĐỐI NGOẠI)|HỘI ĐỒNG[ \n]+(?:QUẢN TRỊ|THÀNH VIÊN|NHÂN DÂN|XÉT DUYỆT|THI ĐUA|TRƯỜNG|KHOA HỌC|TUYỂN DỤNG|KỶ LUẬT|QUẢN LÝ)|PHÒNG[ \n]+(?:HÀNH CHÍNH|TỔ CHỨC|KẾ TOÁN|TÀI CHÍNH|NHÂN SỰ|KINH DOANH|KỸ THUẬT|KẾ HOẠCH|ĐÀO TẠO|VẬT TƯ|PHÁP CHẾ|DỰ ÁN|VĂN HÓA|VĂN HOÁ|NỘI VỤ|TƯ PHÁP|KINH TẾ|QUẢN TRỊ|CÔNG NGHỆ|MARKETING|THANH TRA)|ĐẢNG (?:ỦY|UỶ|BỘ)|CÔNG ĐOÀN|(?:ỦY|UỶ) BAN|UBND|HĐND|VĂN PHÒNG)(?!\p{L})/u;
 // where a name or a company name written in capitals must stop: before the unit named on the next line. -1: it is no name at all
 function unitCut(text,type,s,e){const t=text.slice(s,e);if(t!==t.toUpperCase())return e;const tail=text.slice(s,Math.min(text.length,e+24)),m=UNIT.exec(tail);
@@ -966,13 +977,61 @@ function afterPlace(text){const names=[],places=[];
     if(n<3)continue;const name=norm(text.slice(s,e)),big=/^(thành phố|tỉnh|tp|thành ủy|tỉnh ủy)$/i.test(m[1]);
     if(m[2]||big||LEAD.test(text.slice(Math.max(0,m.index-110),m.index))&&!NAMED_AREA.has(name))names.push([s,e])}
   return {names,places}}
+// ---- v7.5: names, codes and addresses told apart by the words around them ----
+const WEAK2=new Set('dang|le tan|phan anh|tran trong|hoang mang|duong dai|duong day|dinh hinh|dinh ky|ngo nghinh|hoang hon|duong tinh|phan hoi|phan cong|phan loai|phan bo|tran lan|tran nha|duong pho|hoang phi|phan tich|phan nan|bui dat|bui ban'.split('|'));
+const NOGIV=new Set('anh em chi co minh sang nay thi hai nam ba tu tai phong an bao dang lien do nhan phat ngay thu hoan thuong truong tien trong thanh cong'.split(' '));
+const LOWSUR=[...new Set([...SUR,...SUR.map(na)].map(s=>s.toLowerCase()).filter(s=>s.length>1))].sort((a,b)=>b.length-a.length);
+const NEAR={
+  low:x(LB+`(?:(${LOWSUR.join('|')})((?:[ ]\\p{Ll}{2,7}){0,2})[ ](\\p{Ll}{2,7})|(?:giàng|giang|sùng|sung|vàng|vang|thào|thao|hạng|hang|lý|ly|vừ|vu|mùa|mua|hờ|ho|lầu|lau)[ ]a[ ](\\p{Ll}{2,7}))${LE}`),
+  left:/(?:^|[\n,.;:!?])[ \t]*$/u,
+  lead:/(?<!\p{L})(?:nhờ|nho|bạn|ban|gặp|gap|gọi|goi|nhắc|nhac|hỏi|hoi|mời|moi|nhắn|nhan|báo cho|bao cho|cùng|cung|với|voi|của|cua|anh|chị|chi|em|cô|co|chú|chu|sếp|sep|hôm nay|hom nay|sáng nay|sang nay|chiều nay|chieu nay|mai|thay cho|gửi|gui)[ ]+$/iu,
+  verb:x(String.raw`^[ ]+(?:(?:hôm |hom |sáng |sang |chiều |chieu |tối |toi )?nay[ ]+|đang |dang |đã |da |sẽ |se |vẫn |van |vừa |vua |chưa |chua |không |khong )?(?:nghỉ|nghi|xin|đổi|doi|trực|truc|bị|bi|đi (?:trễ|muộn|làm)|di (?:tre|muon|lam)|gửi|gui|báo|bao|nói|noi|nộp|nop|off|quên|quen|về sớm|ve som|nhờ|nho|ốm|om|vắng|vang|xác nhận|xac nhan|điền|dien|duyệt|duyet|nhận|nhan|gọi|goi|chưa|chua|ơi|oi)(?!\p{L})`,'iu'),
+  call:x(String.raw`(?<!\p{L})(?:[Mm]ời|[Nn]hắc|[Nn]hờ|[Gg]iao|[Bb]áo|[Gg]ọi|[Hh]ỏi|[Gg]ặp|[Cc]ảm ơn|[Nn]hắn|[Tt]hay|[Cc]ho|[Cc]ùng)[ ]+((?:${GV})(?:(?:[ ]*,[ ]*|[ ]+(?:và|với|cùng)[ ]+)(?:${GV}))*)${LE}(?![ ]*\p{Lu})`,'gud'),
+  code:x(String.raw`(?<![\p{L}\d/.\-])(?!(?:ISO|TCVN|QCVN|TCXD|ERR|HTTP|HP|BM|TT|ND|NĐ|QD|QĐ|TB|CV|KH|HD|HĐ|SO|PO|INV|QR|KPI|USD|VND|COVID|VAT|GTGT|BHXH|BHYT)-?\d)\p{Lu}{2,5}-?\d{3,7}(?![\p{L}\d/]|[.,\-]\d)`),
+  codeLed:/(?<!\p{L})(?:mã|ma|mã số|ma so|mã nv|ma nv|id|msnv)[ ]*[:.]?[ ]*$/iu,
+  ward:x(String.raw`(?:,?[ ]*(?:[Pp]hường|[Xx]ã|[Tt]hị trấn|[Qq]uận|[Hh]uyện|[Tt]hị xã|[Pp]huong|PHƯỜNG|XÃ|QUẬN|HUYỆN|[Tt]hôn|[Ấấ]p|[Kk]hu phố|[Tt]ổ)[ ]+(?:\d{1,2}(?!\d)|\p{Lu}\p{L}*(?:[ ]\p{Lu}\p{L}*){0,3}))+`,'uy'),
+  acc:x(String.raw`(?<!\p{L})(?:tài khoản|tai khoan|stk|tk)(?:[ ]+(?:nhận|nhan|số|so|chuyển|chuyen|thụ hưởng|thu huong|hưởng|của tôi|cá nhân|ngân hàng|lương|luong|ngan hang)){1,3}(?:[ ]+là|[ ]+la)?[ ]*[:\-]?[ ]*(?!\d{1,3}(?:[.,]\d{3})+(?![\d.]))(\d(?:[ .\-]?\d){7,18})(?![\d.,]*[ ]*(?:đ|đồng|vnđ|vnd|tr|k|%))`,'giud'),
+  sign:x(String.raw`^[ \t]*((?:${SUR.filter(s=>s.length>1).join('|')})(?:[ ]${CP}){1,3})[ \t]*$`,'gmud'),
+};
+function nearby(text,push,found){
+  each(NEAR.low,text,(m,s,e)=>{
+    const w=m[0].split(' ');NEAR.low.lastIndex=s+w[0].length;if(m[1]&&w[1]!=='a'){
+      // the shortest run of words that ends in a given name; a longer one when the next word is a given name too
+      let k=0;for(let i=1;i<w.length;i++){const g=na(w[i]);if(GIVENL.has(w[i])&&!(w[i]===g&&(FOLLOW.has(g)||NOGIV.has(g))&&!(i>1&&/^(tu|hai|nam|nhan|tai|phong)$/.test(g)&&NEAR.verb.test(text.slice(s+w.slice(0,i+1).join(' ').length,s+w.slice(0,i+1).join(' ').length+40))))&&!/^(anh|chị|em|cô|nay|này|được|xin)$/.test(w[i])&&w.slice(1,i).every(q=>GIVENL.has(q)||MIDNA.has(na(q)))) k=i}
+      if(!k&&/^(thi|thị)$/.test(w[1])&&w.length>2&&!BADG.has('thi '+na(w[2]))&&!FOLLOW.has(na(w[2]))&&NEAR.lead.test(text.slice(Math.max(0,s-24),s)))k=2;
+      if(!k)return;const two=w[0]+' '+w[1];if(NOT_NAMES.has(two)||BIGRAM.has(two)||WEAK2.has(na(two))&&!/[^\x00-\x7f]/.test(two)||WEAK2.has(na(w[0]))&&w[0]==='dang')return;
+      for(let i=1;i<k;i++){const b=w[i]+' '+w[i+1];if((BIGRAM.has(b)||LOWNEXT.has(b))&&!(i>1&&i===k-1))return}
+      e=s+w.slice(0,k+1).join(' ').length;
+      const pre=text.slice(Math.max(0,s-24),s),act=NEAR.verb.test(text.slice(e,e+40)),led=NEAR.lead.test(pre),strong=STRONG.includes(w[0])||STRONGU.includes(w[0])||/^(hoang|dinh|duong|vu|phan)$/.test(w[0]);
+      if(adminBefore(text.slice(Math.max(0,s-40),s))||PLACE_NAMES.has(w.slice(0,k+1).join(' ')))return;
+      if(/^(mai|từ|tu|lại|lai|là|la|cao|mã|ma|đồng|dong|hàng|cho)$/.test(w[0])&&!(led&&act&&!/(?:hôm nay|hom nay|nay|em|mai)[ ]+$/iu.test(pre)))return;
+      if(!(act&&(led||strong||k>1&&!/^(ho|to|do|vo|co|be|ta)$/.test(w[0])||NEAR.left.test(pre)&&(k>1||!/^(ho|to|do|vo|co|be|ta|cam|than|luu|cu)$/.test(w[0])))||led&&(strong||k>1)))return;
+    }else if(m[1]&&!/^(?:giàng|giang|sùng|sung|vàng|vang|thào|thao|hạng|hang|lý|ly|vừ|vu|mùa|mua|hờ|ho|lầu|lau)$/.test(w[0]))return;
+    else{e=s+w.slice(0,3).join(' ').length;if(!(NEAR.verb.test(text.slice(e,e+40))&&(NEAR.lead.test(text.slice(Math.max(0,s-24),s))||NEAR.left.test(text.slice(Math.max(0,s-24),s)))||NEAR.lead.test(text.slice(Math.max(0,s-24),s))))return}
+    NEAR.low.lastIndex=e;push('person',s,e)});
+  each(NEAR.call,text,m=>{const [a,b]=m.indices[1],L=[...m[1].matchAll(/\p{Lu}\p{L}*/gu)],nx=(text.slice(b,b+20).match(/^[ ]+(\p{L}+)/u)||[])[1]||'';
+    const last=L.at(-1)[0];if(BIGRAM.has(norm(last+' '+nx))||LOWNEXT.has(norm(last+' '+nx))||L.length===1&&STOP.has(last)||/^(?:đoàn|ủy|tâm|hợp|số|khách|vị|bạn|phụ|đủ|đúc|đảo)$/i.test(nx))return;
+    for(const w of L)push('person',a+w.index,a+w.index+w[0].length)});
+  each(NEAR.sign,text,m=>{const [s,e]=m.indices[1],w=m[1].split(' ');if(!GIVEN.has(w.at(-1))||NOT_NAMES.has(norm(w.slice(0,2).join(' ')))&&!(w.length>2&&w[1]==='Gia')||PLACE_NAMES.has(norm(m[1])))return;
+    const up=text.slice(Math.max(0,m.index-160),m.index).split('\n').map(l=>l.trim()).filter(Boolean).at(-1)||'';
+    if(/^\((?:ký|đã ký|chữ ký)/i.test(up)||up===up.toUpperCase()&&/\p{L}{3}/u.test(up)&&!up.includes('\t'))push('person',s,e)});
+  each(/(?<!\p{L})(Hoàng|Hoang) Gia(?: \p{Lu}\p{Ll}+){1,2}(?!\p{L})/gu,text,(m,s,e)=>{if(GIVEN.has(m[0].split(' ').at(-1))&&!adminBefore(text.slice(Math.max(0,s-40),s)))push('person',s,e)});
+  each(NEAR.acc,text,m=>push('stk',...m.indices[1]));
+  // a street address goes on with its ward and district
+  for(const f of found.filter(f=>f.type==='addr'&&/\d/.test(f.orig)&&/(?:đường|phố|duong|\d[ ]+\p{Lu})/iu.test(f.orig))){NEAR.ward.lastIndex=f.e;const m=NEAR.ward.exec(text);const so=/(?<!\p{L})(?:số|so)[ ]+$/iu.exec(text.slice(Math.max(0,f.s-6),f.s));if(m||so)push('addr',f.s-(so?so[0].length:0),f.e+(m?m[0].length:0))}
+  // a code is someone's when it stands next to a name or after "mã"
+  const who=found.filter(f=>f.type==='person'||f.type==='custom'),ends=new Map(who.map(f=>[f.e,f])),starts=new Set(who.map(f=>f.s));
+  each(NEAR.code,text,(m,s,e)=>{let ok=NEAR.codeLed.test(text.slice(Math.max(0,s-10),s));
+    for(let i=0;!ok&&i<=4;i++)if(ends.has(s-i)&&/^[ (,\-–:\[]*$/.test(text.slice(s-i,s))||starts.has(e+i)&&/^[ ),\-–:\]]*$/.test(text.slice(e,e+i)))ok=true;
+    if(ok)push('code',s,e)});
+}
 function scan(text){
   const found=[],near=afterPlace(text);
   const push=(type,s,e,extra={})=>{
     if(type==='org'||type==='person'){const g=text.slice(s,e).match(/^(.*?\S) {3,}(\S+) (\S+)/);if(g&&(type==='org'||NOT_NAMES.has((g[2]+' '+g[3]).toLowerCase()))){e=s+g[1].length;if(type==='person'&&!g[1].includes(' '))return}}
     const k=text.indexOf('\t',s);if(k>=0&&k<e){e=k;while(e>s&&text[e-1]===' ')e--}if(type==='person'){let i=0,j=near.places.length;while(i<j){const m=(i+j)>>1;near.places[m][1]<=s?i=m+1:j=m}const [a,b]=near.places[i]||[e,e];if(a<e){s=b;while(s<e&&/\s/.test(text[s]))s++;if(s>=e||!/\s/.test(text.slice(s,e)))return}}
     if(type==='person'||type==='org'){e=unitCut(text,type,s,e);if(e<0)return}
-    if(type==='person'&&notName(text,s,e)||/^khu vực$/i.test(text.slice(s,e)))return;if(e>s)found.push({type,s,e,orig:text.slice(s,e),...extra})};
+    if(type==='person'&&notName(text,s,e)||/^khu vực$/i.test(text.slice(s,e))||type==='place'&&/^(?:tổ|đội|khối)\s+(?:Tổng|Thư|Tổ|Công|Chuyên|Tư|Kiểm|Thanh tra|Xét|Soạn|Biên)(?!\p{L})/iu.test(text.slice(s,e)))return;if(e>s)found.push({type,s,e,orig:text.slice(s,e),...extra})};
   for(const r of RULES){
     r.re.lastIndex=0;let m;
     while((m=r.re.exec(text))){
@@ -1007,7 +1066,7 @@ function scan(text){
   for(const [s,e] of near.names)push('person',s,e);
   for(const r of SENS_RULES){r.re.lastIndex=0;let m;while((m=r.re.exec(text)))push('sens',m.index,m.index+m[0].length,{cat:r.cat})}
   // spreadsheet columns: a header row names what each column holds
-  extra(text,push);
+  extra(text,push);nearby(text,push,found);
   const seen={custom:new Set(),code:new Set()};
   tables(text,push,seen);
   // one pass per batch of names (fast on long lists)
@@ -1103,7 +1162,7 @@ function build(text,ents,flip,reg=newReg()){
   return {out,parts,rows,all:[...reg.info.values()],isOn};
 }
 
-function restore(ai,rows){
+function restore(ai,rows,o4={}){
   const map=new Map(),pre=new Set();
   const up=x=>x===x.toUpperCase()&&/\p{L}/u.test(x);
   for(const r of rows){if(r.sens)continue;
@@ -1114,8 +1173,8 @@ function restore(ai,rows){
   const P=[...pre].sort((a,b)=>b.length-a.length).map(x=>esc(x).replace(/ /g,'\\s+')).join('|');
   const re=new RegExp(`([\\[【(«“"*]{1,3}[ \\t]*)?(?<![\\p{L}\\d])(${P})\\s+([A-Za-z]{1,3}|\\d+)(?![\\p{L}\\d])([ \\t]*[\\]】)»”"*]{1,3})?`,'giu');
   // drop only the label's own square brackets and markdown stars; keep the AI's own ( ) « » “ ” around it
-  return ai.replace(re,(all,o,p,id,c)=>{const v=map.get(norm(p+' '+id));if(v===undefined)return all;
-    return (o||'').replace(/[\[【*]/g,'').replace(/[ \t]+$/,'')+v+(c||'').replace(/[\]】*]/g,'').replace(/^[ \t]+/,'')});
+  return ai.replace(re,(all,o,p,id,c,at)=>{const v=map.get(norm(p+' '+id));if(v===undefined)return all;
+    const r=(o||'').replace(o4.stars?/[\[【]/g:/[\[【*]/g,'').replace(/[ \t]+$/,o4.stars&&!/[\[【]/.test(o||'')?'$&':'')+v+(c||'').replace(o4.stars?/[\]】]/g:/[\]】*]/g,'').replace(/^[ \t]+/,o4.stars&&!/[\]】]/.test(c||'')?'$&':'');o4.spans?.push([at,at+all.length,r]);return r});
 }
 /*DETECT-END*/
 
@@ -1191,7 +1250,7 @@ function run(){
   const onN=ents.filter(f=>res.isOn(f)).length,roleN=ents.filter(f=>f.type==='role'&&!res.isOn(f)).length,offN=ents.length-onN-roleN;
   $('stat').innerHTML=text?`<em>${onN}</em> chỗ đã che${roleN?` · <span style="color:#8a6400">${roleN} chức danh nên xem</span>`:''}${offN?` · ${offN} gợi ý`:''}`:'';
   $('map').innerHTML=res.rows.length?res.rows.slice(0,mapCap).map(r=>`<tr><td><span class="lab g-${r.group}">[${H(r.lab)}]</span></td><td>${r.orig.map(H).join('<br>')}${r.sens?'<br><span class="small">Không điền lại</span>':''}</td><td>${H(r.type)}</td></tr>`).join('')+(res.rows.length>mapCap?`<tr><td colspan="3" class="emptycell">Đang hiện ${mapCap} trên ${res.rows.length} dòng. File Word và nút Sao chép bảng vẫn có đủ. <button type="button" class="inline" data-moremap>Hiện thêm</button></td></tr>`:''):'<tr><td colspan="3" class="emptycell"><span class="empty">Chưa có thông tin nào được che.</span></td></tr>';
-  renderManual();
+  renderManual();mauNut();
   document.body.classList.toggle('is-sheet',!!sheet);$('src').wrap=sheet?'off':'soft';
   {const v=$('srcView');if(pv);else if(!sheet){v.textContent='';v._t=null}else if(v._t!==text+sheetCap){const st=v.scrollTop,sl=v.scrollLeft;v.innerHTML=tableHTML([{s:0,t:text.slice(0,end)}],false,rowsN);v._t=text+sheetCap;v.scrollTop=st;v.scrollLeft=sl}}
   runBack();
@@ -1230,8 +1289,9 @@ function tableHTML(items,firstHead,allRows){
 let pt;const saveLater=()=>{clearTimeout(pt);pt=setTimeout(persist,400)};
 function runBack(){
   const ai=$('ai').value;
+  const md=ai?restore(clean(ai),mapRows(),{stars:true}):'';$('back').classList.toggle('md',!keepOk()&&MDX.test(md));backNote();
   const t=ai?restore(clean(ai),mapRows()):'',tt=mdTabs(t);
-  if(/\t/.test(tt))$('back').innerHTML=tableHTML([{s:0,t:tt}],true);else $('back').textContent=t;saveLater();
+  if(!keepOk()&&MDX.test(md))$('back').innerHTML=mdHTML(md);else if(/\t/.test(tt))$('back').innerHTML=tableHTML([{s:0,t:tt}],true);else $('back').textContent=t;saveLater();
   if(!ai)$('back').innerHTML='<span class="empty">Kết quả có tên thật sẽ hiện ở đây.</span>';
 }
 
@@ -1315,6 +1375,54 @@ function renderManual(){
     box.append(c);
   }
 }
+// ---- samples of wrong places, for improving the detector: every name and number is replaced with an invented one; nothing leaves the page unless the user saves the file ----
+const MK={ten:'An Bình Chi Dung Giang Hà Hải Hạnh Hiếu Hòa Khánh Lâm Linh Long Nam Ngân Phong Quân Sơn Thảo Trang Tú Vinh Yến'.split(' '),dat:'Hoa Mai|An Bình|Tân Lập|Phú Hưng|Long Sơn|Đông Hải|Minh Tân|Thanh Bình'.split('|'),
+  chung:new Set('công ty tnhh cổ phần một thành viên mtv cp doanh nghiệp tư nhân dntn hợp tác xã htx tập đoàn cửa hàng nhà khách sạn xưởng xây dựng thương mại dịch vụ đầu tư phát triển sản xuất công nghệ kỹ thuật vận tải tư vấn nông nghiệp trường bệnh viện chi nhánh số đường phố ngõ ngách hẻm kiệt phường xã huyện quận tỉnh thành thị trấn thôn xóm ấp bản buôn làng tổ dân khu khối đội và lô tầng căn hộ chung cư'.split(' '))};
+const rd=a=>a[Math.floor(Math.random()*a.length)],so1=()=>String(Math.floor(Math.random()*10)),soGia=s=>{let n=0;const nam=/^(?:19|20)\d\d$/.test(s);return s.replace(/\d/g,c=>n++<(nam?2:1)?c:so1())},khac=(a,cu)=>{let x;do x=rd(a);while(na(x).toLowerCase()===na(cu).toLowerCase());return x};
+const nhuChu=(v,g)=>{let x=/[^\x00-\x7f]/.test(v)||!/[A-Za-z]/.test(v)?g:na(g);return v.length>1&&v===v.toUpperCase()?x.toUpperCase():v===v.toLowerCase()?x.toLowerCase():x};
+function giaCho(orig,type){
+  if(type==='email'||/@/.test(orig))return orig.replace(/[^@]+/,m=>m.replace(/\p{L}/gu,()=>rd([...'abcdeghiklmnopqrstuvxy']))).replace(/\d/g,()=>String(Math.floor(Math.random()*10))).replace(/@.+$/,'@example.com');
+  if(type==='phone'){let n=0;const k=/^\D*84/.test(orig)?3:2;return orig.replace(/\d/g,c=>n++<k?c:so1())}
+  if(type!=='person'&&/\d/.test(orig)&&!/\s/.test(orig)&&/^[\x00-\x7f]+$/.test(orig))return soGia(orig).replace(/[A-Z]/g,()=>rd([...'ABCDEGHKLMNPQRSTVX'])).replace(/[a-z]/g,()=>rd([...'abcdeghklmnpqrstvx']));
+  if(['role','sens','docno','money'].includes(type))return soGia(orig);
+  const W=orig.split(/([\s_.\-–,()\/]+)/),chu=W.filter((x,i)=>i%2===0&&/\p{L}/u.test(x)).length,ng=['person','custom'].includes(type);let dat=null,k=0;
+  return W.map((w,i)=>{if(i%2)return w;if(/\d/.test(w))return soGia(w);if(!/\p{L}/u.test(w))return w;
+    if(ng){const dau=i===0&&chu>1;if(dau&&SURSET.has(tc(w)))return w;if(/^(văn|thị|van|thi)$/i.test(w))return w;return nhuChu(w,khac(MK.ten,w))}
+    if(MK.chung.has(w.toLowerCase()))return w;dat=dat&&k<2?dat:(k=0,rd(MK.dat).split(' '));return nhuChu(w,dat[k++])}).join('')}
+const coChe=(E,s,e,t)=>{for(let i=s;i<e;i++)if(/[\p{L}\d]/u.test(t[i])&&!E.some(f=>f.on&&f.s<=i&&f.e>i))return false;return true};
+function mauSai(){
+  const text=clean($('src').value),base=detect(text,[],[]),lay=ents.filter(f=>res.isOn(f)),V=[];
+  for(const m of manual){if(m.type==='doan')continue;const H=[];if(m.at!=null){const h=locate(text,m);if(h)H.push(h)}else{const x=ents.find(f=>f.forced&&norm(f.orig)===norm(m.t));if(x)H.push([x.s,x.e])}for(const [s,e] of H)if(!coChe(base,s,e,text))V.push({loi:'sót',s,e,type:m.type==='person'?'person':m.type})}
+  const da=new Set();for(const f of base){if(!f.on||da.has(f.key))continue;if(lay.some(g=>g.s<f.e&&g.e>f.s))continue;if(!ents.some(g=>g.s===f.s&&g.e===f.e))continue;da.add(f.key);V.push({loi:'nhầm',s:f.s,e:f.e,type:f.type})}
+  const out=[];
+  for(const v of V.sort((a,b)=>a.s-b.s)){
+    let a=text.lastIndexOf('\n',v.s-1)+1,b=text.indexOf('\n',v.e);if(b<0)b=text.length;const dong=text.slice(a,b);let dau=null;
+    if(dong.includes('\t')){let p=a;while(p>0){const q=text.lastIndexOf('\n',p-2)+1;if(!text.slice(q,p-1).includes('\t'))break;p=q;if(a-p>2e5)break}if(p<a)dau=[p,text.indexOf('\n',p)]}
+    else{if(v.s-a>160){a=v.s-160;while(a<v.s&&!/\s/.test(text[a]))a++;a++}if(b-v.e>160){b=v.e+160;while(b>v.e&&!/\s/.test(text[b]))b--}
+      if(b-a<60){const q=text.lastIndexOf('\n',a-2)+1;if(a>0&&a-q<160)a=q;const r=text.indexOf('\n',b+1);const z=r<0?text.length:r;if(z-b<160)b=z}}
+    const doan=dau?[dau,[a,b]]:[[a,b]];
+    // everything known to be a name or a number in this stretch gets an invented value, the same one each time
+    const tha=f=>!res.isOn(f)&&base.some(g=>g.on&&g.s===f.s&&g.e===f.e);
+    const E=[...ents.filter(f=>!tha(f)&&(res.isOn(f)||['person','custom','org','place','addr','admin','digits','phone','cccd','stk','email'].includes(f.type)))].filter(f=>!(v.loi==='nhầm'&&f.s<v.e&&f.e>v.s));if(v.loi==='sót'&&!E.some(f=>f.s<=v.s&&f.e>=v.e))E.push({s:v.s,e:v.e,type:v.type,orig:text.slice(v.s,v.e)});if(v.loi==='nhầm')E.push({s:v.s,e:v.e,nguyen:true});E.sort((x,y)=>x.s-y.s);
+    let tot=null;
+    for(let lan=0;lan<60;lan++){const nho=new Map();let t='';const che=[];let dich=null,lech=0;
+      for(const [x,y] of doan){if(t)t+='\n';let p=x;for(const f of E){if(f.s<p||f.e>y||f.s<x)continue;t+=text.slice(p,f.s).replace(/\d{5,}/g,soGia);if(f.nguyen){dich=[t.length,t.length+f.e-f.s];t+=text.slice(f.s,f.e);p=f.e;continue}const k=norm(text.slice(f.s,f.e));if(!nho.has(k))nho.set(k,giaCho(text.slice(f.s,f.e),f.type));const s=t.length;t+=nho.get(k);if(f.s<=v.s&&f.e>=v.e)dich=[s,t.length];const g=ents.includes(f)?res.isOn(f):true;if(g)che.push({s,e:t.length,nhan:coChe(base,f.s,f.e,text),loai:T[f.type]?T[f.type][1]:'Khác'});p=f.e}
+        t+=text.slice(p,y).replace(/\d{5,}/g,soGia)}
+      if(!dich||clean(t)!==t)continue;const D=detect(t,[],[]),con=v.loi==='sót'?!coChe(D,...dich,t):D.some(f=>f.on&&f.s<dich[1]&&f.e>dich[0]);
+      for(const c of che)if(c.nhan&&!coChe(D,c.s,c.e,t))lech++;
+      if(!tot||(con&&!tot.lapLai)||(con===tot.lapLai&&lech<tot.lech))tot={loi:v.loi,vao:t,che:che.map(({s,e,loai})=>({s,e,loai})),cho:t.slice(...dich),lapLai:con,lech};if(con&&!lech)break}
+    if(tot){delete tot.lech;out.push(tot)}}
+  return out}
+function moMau(){
+  const L=mauSai(),d=$('mauDlg'),box=$('mauList');box.textContent='';d.L=L;
+  $('mauNone').hidden=!!L.length;$('mauSave').disabled=!L.length;
+  L.forEach((m,i)=>{const w=document.createElement('div');w.className='mau';const h=document.createElement('div'),b=document.createElement('b');b.textContent=m.loi==='sót'?'Bị sót: ':'Che nhầm: ';h.append(b,`“${m.cho}”`);if(!m.lapLai)h.append(' (đổi sang dữ liệu giả thì lỗi không còn, vẫn lưu để tham khảo)');
+    const p=document.createElement('p');let q=0;for(const c of m.che){p.append(m.vao.slice(q,c.s));const k=document.createElement('mark');k.className='on g-x';k.textContent=m.vao.slice(c.s,c.e);p.append(k);q=c.e}p.append(m.vao.slice(q));
+    const x=document.createElement('button');x.type='button';x.textContent='Bỏ mẫu này';x.addEventListener('click',()=>{L[i]=null;w.remove();$('mauSave').disabled=!L.some(Boolean)});w.append(h,p,x);box.append(w)});
+  d.showModal()}
+$('mauBtn').addEventListener('click',moMau);$('mauClose').addEventListener('click',()=>$('mauDlg').close());
+$('mauSave').addEventListener('click',e=>save('mau-sai.json',async()=>new Blob([JSON.stringify({ban:'v7.5',mau:$('mauDlg').L.filter(Boolean).map(m=>({...m,nhom:'Lỗi thật',giu:m.loi==='nhầm'?[m.cho]:[]}))},null,1)],{type:'application/json'}),e.currentTarget));
+const mauNut=()=>{$('mauBar').hidden=!(manual.some(m=>m.type!=='doan')||pins.length||flip.size)};
 let addT='person';const GRP={person:'p',place:'l',org:'o',other:'x',doan:'x'};
 const setT=t=>{addT=t;$('addType').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.t===t)))};
 $('addType').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setT(b.dataset.t)});
@@ -1684,7 +1792,7 @@ const mapRows=()=>extMap?extMap.rows:[...reg.info.values()];
 const backText=()=>$('ai').value?restore(clean($('ai').value),mapRows()):'';
 $('copyOut').addEventListener('click',e=>{const t=res?res.out:'';copy(t,e.currentTarget,htmlPara(t))});
 $('copyMap').addEventListener('click',e=>{const r=res?res.rows:[];copy(r.map(x=>`[${x.lab}]\t${x.orig.join(' / ')}\t${x.type}`).join('\n'),e.currentTarget,htmlTable(r))});
-$('copyBack').addEventListener('click',e=>{const t=backText(),tt=mdTabs(t);copy(/\t/.test(tt)?tt:t,e.currentTarget,tabsHTML(tt))});
+$('copyBack').addEventListener('click',e=>{const t=backText(),tt=mdTabs(t),m=backMd(),md=!keepOk()&&MDX.test(m);copy(md?mdPlain(mdTabs(m)):/\t/.test(tt)?tt:t,e.currentTarget,md?mdHTML(m,true):tabsHTML(tt))});
 
 // ---- file export (Word built here, Excel via SheetJS) ----
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -1720,7 +1828,7 @@ function docx(body){
     {name:'[Content_Types].xml',data:hd+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'},
     {name:'_rels/.rels',data:hd+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
     {name:'word/_rels/document.xml.rels',data:hd+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
-    {name:'word/styles.xml',data:hd+`<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="26"/><w:szCs w:val="26"/><w:lang w:val="vi-VN"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="288" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>`},
+    {name:'word/styles.xml',data:hd+`<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="26"/><w:szCs w:val="26"/><w:lang w:val="vi-VN"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="288" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>${[32,28,26].map((z,i)=>`<w:style w:type="paragraph" w:styleId="Heading${i+1}"><w:name w:val="heading ${i+1}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="200" w:after="100"/><w:outlineLvl w:val="${i}"/></w:pPr><w:rPr><w:b/><w:sz w:val="${z}"/><w:szCs w:val="${z}"/></w:rPr></w:style>`).join('')}</w:styles>`},
     {name:'word/document.xml',data:hd+`<w:document ${W}><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1701" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`}
   ]);
 }
@@ -1732,10 +1840,10 @@ function mapDocx(rows){
     `<w:tbl><w:tblPr><w:tblW w:w="9071" w:type="dxa"/>${bd}</w:tblPr><w:tblGrid><w:gridCol w:w="2300"/><w:gridCol w:w="4471"/><w:gridCol w:w="2300"/></w:tblGrid>${tr('Nhãn','Thông tin thật','Loại','b')}${rows.map(r=>tr(`[${r.lab}]`,r.orig.join('\n')+(r.sens?'\n(không điền lại)':''),r.type)).join('')}</w:tbl><w:p/>`);
 }
 function parseTSV(s){const rows=[];let row=[],f='',q=false;for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c==='"'){if(s[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"'&&f==='')q=true;else if(c==='\t'){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else f+=c}row.push(f);rows.push(row);return rows}
-async function sheetOut(text){
+async function sheetOut(text,wide){
   await lib('xlsx',CDN+'xlsx/0.18.5/xlsx.full.min.js');
   const wb=XLSX.utils.book_new(),used=new Set(),secs=text.split(/^--- (?:Trang tính: (.+)|(Bảng \d+)) ---$/m);
-  const add=(name,body)=>{let n=(name.replace(/[\\\/?*\[\]:]/g,' ').trim()||'Trang').slice(0,28),k=n,i=2;while(used.has(k.toLowerCase()))k=n+' '+i++;used.add(k.toLowerCase());XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(parseTSV(body.replace(/^\n+|\n+$/g,''))),k)};
+  const add=(name,body)=>{let n=(name.replace(/[\\\/?*\[\]:]/g,' ').trim()||'Trang').slice(0,28),k=n,i=2;while(used.has(k.toLowerCase()))k=n+' '+i++;used.add(k.toLowerCase());const A=parseTSV(body.replace(/^\n+|\n+$/g,'')),ws=XLSX.utils.aoa_to_sheet(A);if(wide){const c=[];for(const r of A)if(r.length>1)r.forEach((v,i)=>c[i]=Math.min(50,Math.max(c[i]||8,v.length+2)));ws['!cols']=Array.from(c,w=>({wch:w||8}))}XLSX.utils.book_append_sheet(wb,ws,k)};
   if(secs.length<4)add('Trang 1',text);else{if(secs[0].replace(/=== Tài liệu \d+ ===/g,'').trim())add('Văn bản',secs[0]);for(let i=1;i<secs.length;i+=3)add(secs[i]||secs[i+1],secs[i+2].replace(/\n=== Tài liệu \d+ ===\s*$/,''))}
   return new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})]);
 }
@@ -1746,7 +1854,7 @@ async function save(name,make,btn){
   try{const data=await make();
     if(downloads){await downloads.save({filename:name,data});btn.textContent='Đã lưu'}
     else{// viewers without the platform's save (people opening the shared link): plain browser download
-      const u=URL.createObjectURL(new Blob([data],{type:name.endsWith('.xlsx')?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':name.endsWith('.pdf')?'application/pdf':name.endsWith('.txt')?'text/plain;charset=utf-8':'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));
+      const u=URL.createObjectURL(new Blob([data],{type:name.endsWith('.xlsm')?'application/vnd.ms-excel.sheet.macroEnabled.12':name.endsWith('.xlsx')?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':name.endsWith('.pdf')?'application/pdf':name.endsWith('.txt')?'text/plain;charset=utf-8':'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));
       const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
       btn.textContent='Đang tải về';
       $('nodl').textContent='Không thấy file tải về? Bấm Sao chép rồi dán vào '+(name.endsWith('.xlsx')?'Excel':'Word')+', bảng vẫn giữ nguyên.'}}
@@ -1757,9 +1865,127 @@ $('dlOut').addEventListener('click',e=>save('ban-gui-AI.docx',async()=>{if(wordO
 $('xlOut').addEventListener('click',e=>save('ban-gui-AI.xlsx',async()=>{if(xlOk()){let b=null;try{b=await excelSave(xl,res)}catch(_){}if(b)return b;xl=null;xlWhy='file này có phần công cụ chưa ghi lại được';wordNote()}return sheetOut(res?res.out:'')},e.currentTarget));
 $('pdfOut').addEventListener('click',e=>save('ban-gui-AI.pdf',async()=>{const b=pdfOk()?await pdfSave(pdfd,res):null;if(b)return b;if(pdfd)pdfd.why=pdfd.why||'file này có phần công cụ chưa ghi lại được';wordNote();throw new Error('pdf')},e.currentTarget));
 $('dlMap').addEventListener('click',e=>save(`bang-doi-chieu-${stamp()}.docx`,()=>mapDocx(res?res.rows:[]),e.currentTarget));
-$('xlBack').addEventListener('click',e=>save('ket-qua-da-dien-ten.xlsx',()=>sheetOut(mdTabs(backText())),e.currentTarget));
-$('dlBack').addEventListener('click',e=>save('ket-qua-da-dien-ten.docx',()=>docx(wparas([{t:backText()}])),e.currentTarget));
+$('xlBack').addEventListener('click',e=>save(keepOk()&&aiKeep.macro?'ket-qua-da-dien-ten.xlsm':'ket-qua-da-dien-ten.xlsx',backExcel,e.currentTarget));
+$('dlBack').addEventListener('click',e=>save('ket-qua-da-dien-ten.docx',backWord,e.currentTarget));
 
+// ---- step 4 keeps the look: a chosen Word or Excel file gets the names written into it; a pasted answer keeps its headings, bold, lists and tables ----
+let aiKeep=null;
+const keepOk=()=>!!aiKeep&&$('ai').value===aiKeep.text;
+const zipBytes=async(buf,e)=>{const dv=new DataView(buf),nl=dv.getUint16(e.off+26,true),el=dv.getUint16(e.off+28,true),d=new Uint8Array(buf,e.off+30+nl+el,e.csize);
+  return e.method===0?d.slice():new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())};
+// one line of text spread over several nodes: the name goes where its label starts, the rest of the label is taken out
+function fillNodes(list,rows,done){
+  for(const n of list)if(n.text)n.node.textContent=n.node.textContent.normalize('NFC');
+  let t='';for(const n of list){n.s=t.length;n.t=n.text?n.node.textContent:'\n';t+=n.t}
+  const S=[];restore(t,rows,{spans:S,stars:true});if(!S.length)return 0;
+  for(const n of list.filter(n=>n.text)){const e=n.s+n.t.length,cuts=S.filter(([a,b])=>a<e&&b>n.s);if(!cuts.length)continue;
+    let o='',p=0;for(const [a,b,v] of cuts){o+=n.t.slice(p,Math.max(0,a-n.s));if(a>=n.s)o+=v;p=Math.min(n.t.length,b-n.s)}
+    done(n.node,o+n.t.slice(p),cuts)}
+  return S.length}
+async function fillWord(buf,rows){
+  const idx=await zipIndex(buf),files=[];let hits=0;
+  for(const name in idx){if(name.endsWith('/'))continue;const raw=await zipBytes(buf,idx[name]);
+    if(!/^word\/(?:document|header\d*|footer\d*|footnotes|endnotes|comments)\d*\.xml$/.test(name)){files.push({name,raw});continue}
+    const d=xmlDoc(new TextDecoder().decode(raw)),W=d.documentElement.namespaceURI,by=new Map();
+    for(const e of d.getElementsByTagName('*')){if(!/^(?:w:(?:t|tab|br|cr)|a:t)$/.test(e.nodeName)||e.nodeName==='w:tab'&&e.parentNode.nodeName==='w:tabs')continue;let p=e.parentNode;while(p&&p.nodeName!=='w:p'&&p.nodeName!=='a:p')p=p.parentNode;if(!by.has(p))by.set(p,[]);by.get(p).push({node:e,text:/:t$/.test(e.nodeName)})}
+    let here=0;for(const l of by.values())here+=fillNodes(l,rows,(n,v)=>{
+      const r=n.parentNode;
+      if(n.nodeName!=='w:t'){n.textContent=v.replace(/[\n\t]+/g,' ');return}
+      // a hidden passage may hold several lines
+      v.split(/([\n\t])/).forEach(x=>{if(!x)return;const y=d.createElementNS(W,x==='\n'?'w:br':x==='\t'?'w:tab':'w:t');if(x!=='\n'&&x!=='\t'){y.textContent=x;y.setAttribute('xml:space','preserve')}r.insertBefore(y,n)});off(n);
+      // the blue mark this page puts behind its own labels goes away with the label
+      const pr=[...r.childNodes].find(c=>c.nodeName==='w:rPr'),sh=pr&&[...pr.childNodes].find(c=>c.nodeName==='w:shd'&&/^DCEBFA$/i.test(c.getAttribute('w:fill')||''));if(sh){off(sh);[...pr.childNodes].filter(c=>c.nodeName==='w:b').forEach(off)}});
+    hits+=here;files.push(here?{name,data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+new XMLSerializer().serializeToString(d.documentElement)}:{name,raw})}
+  return {blob:await zip(files),hits}}
+async function fillExcel(buf,rows){
+  const idx=await zipIndex(buf),files=[],H1='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',tx=new TextDecoder(),fill=s=>restore(s.normalize('NFC'),rows,{stars:true});let hits=0;
+  // sheet names first: formulas point at them
+  const names=new Map();{const wb=tx.decode(await zipBytes(buf,idx['xl/workbook.xml'])),all=[...wb.matchAll(/<sheet\b[^>]*?\bname="([^"]*)"/g)].map(m=>XDEC(m[1])),used=new Set(all.map(n=>n.toLowerCase()));
+    for(const n of all){let v=fill(n);if(v===n)continue;v=v.replace(/^\((.*)\)$/,'$1').replace(/[\\\/?*\[\]:]/g,' ').replace(/^'+|'+$/g,'').trim().slice(0,31);if(v&&!used.has(v.toLowerCase())){used.add(v.toLowerCase());names.set(n,v)}}}
+  const q=n=>n.replace(/'/g,"''"),formula=f=>{for(const [a,b] of names)f=f.split(`'${q(a)}'!`).join(`'${q(b)}'!`).split(new RegExp(`(?<![\\p{L}\\d_.'\\]])${esc(a)}!`,'u')).join(`'${q(b)}'!`);
+    return f.replace(/"(?:[^"]|"")*"/g,s=>{const v=fill(s.slice(1,-1).replace(/""/g,'"'));return `"${v.replace(/"/g,'""')}"`})};
+  for(const name in idx){if(name.endsWith('/'))continue;const raw=await zipBytes(buf,idx[name]);
+    const kind=/^xl\/(?:(sharedStrings|comments\d*|comments\/[^/]+|threadedComments\/[^/]+|drawings\/drawing\d+|charts\/chart\d+)|(worksheets\/sheet\d+)|(workbook)|(tables\/table\d+))\.xml$/.exec(name);
+    if(!kind){files.push({name,raw});continue}
+    const s=tx.decode(raw).replace(/^\uFEFF/,'');
+    if(kind[2]&&!/<is\b|t="str"|<f\b/.test(s)&&fill(s)===s){files.push({name,raw});continue}
+    const d=xmlDoc(s);let n=0;const set=(e,v)=>{if(v!==e.textContent){e.textContent=v;n++}};
+    for(const e of [...d.getElementsByTagName('*')]){const k=e.localName;
+      if(k==='si'||k==='is'||k==='text'&&!kind[2]||k==='p'&&kind[1]){if(k==='text'&&!e.children.length){set(e,fill(e.textContent));continue}
+        const l=[...e.getElementsByTagName('*')].filter(t=>t.localName==='t'&&t.parentNode.localName!=='rPh').map(node=>({node,text:true}));n+=fillNodes(l,rows,(t,v)=>{t.textContent=v;if(t.nodeName==='t')t.setAttribute('xml:space','preserve')})}
+      else if(k==='f'||k==='definedName'||k==='formula1'||k==='formula2'||k==='formula')set(e,formula(e.textContent));
+      else if(k==='v'&&(e.parentNode.getAttribute?.('t')==='str'||kind[1]))set(e,fill(e.textContent));
+      else if(k==='sheet'&&kind[3]&&names.has(e.getAttribute('name'))){e.setAttribute('name',names.get(e.getAttribute('name')));n++}
+      else if(k==='tableColumn'){const v=fill(e.getAttribute('name')||'');if(v!==e.getAttribute('name')){e.setAttribute('name',v);n++}}}
+    hits+=n;files.push(n?{name,data:H1+new XMLSerializer().serializeToString(d.documentElement)}:{name,raw})}
+  return {blob:await zip(files),hits}}
+// ---- a pasted answer: the marks AI chats use for headings, bold, lists and tables ----
+const MDX=/(?:^|\n)#{1,6} |\*\*[^*\n]+\*\*|(?:^|\n)[ \t]*[*+] \S|(?:^|\n)[ \t]*\|.*\|[ \t]*(?:\n|$)|(?:^|\n)```/;
+const mdRow=l=>l.trim().replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(c=>c.trim().replace(/\\\|/g,'|').replace(/<br\s*\/?>/gi,'\n'));
+function mdBlocks(t){const L=t.split('\n'),B=[];let code=false;
+  for(let i=0;i<L.length;i++){const l=L[i];let m;
+    if(/^\s*```/.test(l)){code=!code;continue}
+    if(code){B.push({k:'code',t:l});continue}
+    if(/^\s*\|.*\|\s*$/.test(l)||l.includes('|')&&/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(L[i+1]||'')){const rows=[];for(;i<L.length&&L[i].includes('|')&&L[i].trim();i++)if(!/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(L[i]))rows.push(mdRow(L[i]));i--;if(rows.length)B.push({k:'tb',rows});continue}
+    if(l.includes('\t')&&l.trim()){const rows=[];for(;i<L.length&&L[i].includes('\t');i++)rows.push(L[i].split('\t'));i--;B.push({k:'tb',rows});continue}
+    if(/^\s*([-*_])(?:\s*\1){2,}\s*$/.test(l)){B.push({k:'hr'});continue}
+    if((m=/^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/.exec(l)))B.push({k:'h',n:m[1].length,t:m[2]});
+    else if((m=/^(\s*)([-*+•]|\d{1,3}[.)])\s+(.*)$/.exec(l)))B.push({k:'li',lv:Math.min(4,Math.floor(m[1].replace(/\t/g,'    ').length/2)),b:/[*+•]/.test(m[2])?'•':m[2],t:m[3]});
+    else if((m=/^\s*>\s?(.*)$/.exec(l)))B.push({k:'q',t:m[1]});
+    else if(l.trim())B.push({k:'p',t:l.trim()});else if(B.length)B.at(-1).gap=true}
+  return B}
+const mdRuns=t=>{const out=[];let p=0;for(const m of t.matchAll(/\*\*\*(.+?)\*\*\*|\*\*(.+?)\*\*|(?<![*\p{L}\d])\*(?![*\s])([^*\n]+?)(?<!\s)\*(?![*\p{L}\d])|`([^`\n]+)`/gu)){if(m.index>p)out.push({t:t.slice(p,m.index)});
+    if(m[2]!=null)for(const r of mdRuns(m[2]))out.push({...r,b:true});else out.push({t:m[1]??m[3]??m[4],b:m[1]!=null,i:m[1]!=null||m[3]!=null});p=m.index+m[0].length}
+  if(p<t.length)out.push({t:t.slice(p)});return out};
+const HSZ=[0,32,28,26,26,26,26];
+function mdDocx(t){
+  const run=(r,b,sz)=>r.t.split('\n').map((x,i)=>`<w:r>${r.b||b||r.i||sz?`<w:rPr>${r.b||b?'<w:b/>':''}${r.i?'<w:i/>':''}${sz?`<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>`:''}</w:rPr>`:''}${i?'<w:br/>':''}<w:t xml:space="preserve">${X(x)}</w:t></w:r>`).join('');
+  const par=(t,pr,b,sz)=>`<w:p>${pr?`<w:pPr>${pr}</w:pPr>`:''}${mdRuns(t).map(r=>run(r,b,sz)).join('')}</w:p>`;
+  return docx(mdBlocks(t).map(x=>{
+    if(x.k==='h')return par(x.t,`<w:pStyle w:val="Heading${Math.min(x.n,3)}"/>`);
+    if(x.k==='li'){const l=567*(x.lv+1);return `<w:p><w:pPr><w:tabs><w:tab w:val="left" w:pos="${l}"/></w:tabs><w:spacing w:after="60"/><w:ind w:left="${l}" w:hanging="397"/></w:pPr><w:r><w:t>${X(x.b)}</w:t></w:r><w:r><w:tab/></w:r>${mdRuns(x.t).map(r=>run(r)).join('')}</w:p>`}
+    if(x.k==='q')return par(x.t,'<w:pBdr><w:left w:val="single" w:sz="12" w:space="8" w:color="999999"/></w:pBdr><w:ind w:left="284"/>');
+    if(x.k==='hr')return '<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="999999"/></w:pBdr></w:pPr></w:p>';
+    if(x.k==='tb'){const n=Math.max(...x.rows.map(r=>r.length)),long=Array.from({length:n},(_,i)=>Math.min(40,Math.max(4,...x.rows.map(r=>(r[i]||'').replace(/\*\*/g,'').length)))),sum=long.reduce((a,b)=>a+b,0),w=long.map(v=>Math.floor(9071*v/sum));
+      return `<w:tbl><w:tblPr><w:tblW w:w="9071" w:type="dxa"/>${WBD}<w:tblCellMar><w:left w:w="85" w:type="dxa"/><w:right w:w="85" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${w.map(v=>`<w:gridCol w:w="${v}"/>`).join('')}</w:tblGrid>${x.rows.map((r,ri)=>`<w:tr>${ri?'':'<w:trPr><w:tblHeader/></w:trPr>'}${w.map((v,i)=>`<w:tc><w:tcPr><w:tcW w:w="${v}" w:type="dxa"/>${ri?'':'<w:shd w:val="clear" w:color="auto" w:fill="F2F2F2"/>'}</w:tcPr>${par(r[i]||'',`<w:spacing w:before="40" w:after="40" w:line="240" w:lineRule="auto"/>${/^[-+]?\d[\d.,\s]*%?$/.test(r[i]||'')&&ri?'<w:jc w:val="right"/>':''}`,!ri)}</w:tc>`).join('')}</w:tr>`).join('')}</w:tbl><w:p/>`}
+    return par(x.t,'')}).join(''))}
+function mdHTML(t,css){const S=css?(k=>` style="${k}"`):()=>'',F="font-family:'Times New Roman',serif;font-size:13pt;",inl=t=>mdRuns(t).map(r=>{let h=H(r.t).replace(/\n/g,'<br>');if(r.i)h=`<em>${h}</em>`;return r.b?`<strong>${h}</strong>`:h}).join('');
+  return mdBlocks(t).map(x=>x.k==='h'?`<h${Math.min(x.n,3)+(css?0:2)}${S(F+'font-weight:bold;margin:12pt 0 6pt;font-size:'+HSZ[x.n]/2+'pt')}>${inl(x.t)}</h${Math.min(x.n,3)+(css?0:2)}>`:
+    x.k==='li'?`<p class="mli" style="${css?F+'margin:0 0 3pt ':'margin-left:'}${(x.lv+1)*(css?21:22)}${css?'pt':'px'};text-indent:-${css?'16pt':'18px'}">${H(x.b)}${css?'&nbsp;&nbsp;':' '}${inl(x.t)}</p>`:
+    x.k==='hr'?'<hr>':x.k==='tb'?`<table${css?' border="1"':''}${S(F+'border-collapse:collapse')}>${x.rows.map((r,i)=>`<tr>${r.map(c=>`<${i?'td':'th'}${S('border:1px solid #999;padding:3pt 5pt')}>${inl(c)}</${i?'td':'th'}>`).join('')}</tr>`).join('')}</table>`:
+    `<p${S(F+'margin:0 0 6pt'+(x.k==='q'?';margin-left:14pt':''))}>${inl(x.t)}</p>`).join('')}
+const mdPlain=t=>t.replace(/\*\*\*?(.+?)\*\*\*?/g,'$1').replace(/^(\s{0,3})#{1,6}\s+/gm,'$1').replace(/^\s*```.*$/gm,'').replace(/(?<![*\p{L}\d])\*(?![*\s])([^*\n]+?)(?<!\s)\*(?![*\p{L}\d])/gu,'$1').replace(/^\s*>\s?/gm,'').replace(/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/gm,'');
+const backMd=()=>restore(clean($('ai').value),mapRows(),{stars:true});
+// text copied from a chat page or from Word brings its look along as HTML: turn that into the same marks
+function htmlMd(html){
+  const d=new DOMParser().parseFromString(html,'text/html');d.querySelectorAll('style,script,meta,title,button,svg,o\\:p').forEach(e=>e.remove());
+  const isB=e=>/^(B|STRONG)$/.test(e.tagName)&&!/font-weight:\s*(normal|[1-4]00)/i.test(e.getAttribute('style')||'')||e.tagName==='SPAN'&&/font-weight:\s*(bold|[6-9]00)/i.test(e.getAttribute('style')||'');
+  const wrap=(s,m)=>{const a=/^(\s*)([\s\S]*?)(\s*)$/.exec(s);return a[2]?a[1]+a[2].split('\n').map(x=>x.trim()?m+x.trim()+m:x).join('\n')+a[3]:s};
+  const inl=(e,b)=>{let o='';for(const c of e.childNodes){if(c.nodeType===3)o+=c.data.replace(/[\s\u00a0]+/g,' ');else if(c.nodeType===1){if(c.tagName==='BR')o+='\n';else if(isB(c)&&!b)o+=wrap(inl(c,true),'**');else if(/^(EM|I)$/.test(c.tagName)&&!b)o+=wrap(inl(c,b),'*');else o+=inl(c,b)}}return o};
+  const BL=/^(P|DIV|H[1-6]|UL|OL|LI|TABLE|BLOCKQUOTE|PRE|HR|SECTION|ARTICLE|BODY|MAIN|HEADER|FOOTER|CENTER)$/,out=[];
+  const walk=(e,lv)=>{let buf='';const flush=()=>{const s=buf.replace(/[ ]+/g,' ').replace(/\*\*\*\*/g,'').trim();if(s)out.push(s+'\n');buf=''};
+    for(const c of e.childNodes){if(c.nodeType===3){buf+=c.data.replace(/[\s\u00a0]+/g,' ');continue}if(c.nodeType!==1)continue;const n=c.tagName;
+      if(!BL.test(n)&&!c.querySelector('p,div,ul,ol,table,h1,h2,h3,h4,h5,h6,li')){buf+=n==='BR'?'\n':isB(c)?wrap(inl(c,true),'**'):/^(EM|I)$/.test(n)?wrap(inl(c),'*'):inl(c);continue}
+      flush();
+      if(/^H\d$/.test(n)){const s=inl(c,true).replace(/\s+/g,' ').trim();if(s)out.push('#'.repeat(+n[1])+' '+s+'\n')}
+      else if(n==='UL'||n==='OL'){let k=+(c.getAttribute('start')||1);for(const li of c.children){if(li.tagName!=='LI'){walk(li,lv+1);continue}const x=li.cloneNode(true);x.querySelectorAll('ul,ol,table').forEach(z=>z.remove());
+          out.push('  '.repeat(lv)+(n==='OL'?k+++'. ':'* ')+inl(x).replace(/\s+/g,' ').replace(/\*\*\*\*/g,'').trim());for(const z of li.querySelectorAll('ul,ol,table'))if(z.parentElement.closest('li,ul,ol')===li||z.parentElement===li)walk({childNodes:[z]},lv+1)}if(!lv)out.push('')}
+      else if(n==='TABLE'){const R=[...c.rows].filter(r=>r.closest('table')===c).map(r=>[...r.cells].flatMap(x=>[inl(x).trim().replace(/\s*\n\s*/g,'<br>').replace(/\|/g,'\\|'),...Array(Math.max(0,x.colSpan-1)).fill('')]));if(R.length){const w=Math.max(...R.map(r=>r.length));R.forEach((r,i)=>{while(r.length<w)r.push('');if(!i)r=r.map(v=>v.replace(/\*\*/g,''));out.push('| '+r.join(' | ')+' |');if(!i)out.push('|'+' --- |'.repeat(w))});out.push('')}}
+      else if(n==='HR')out.push('---\n');
+      else if(n==='PRE')out.push('```\n'+c.textContent.replace(/\n$/,'')+'\n```\n');
+      else walk(c,lv)}
+    flush()};
+  walk(d.body,0);return out.join('\n').replace(/\n{3,}/g,'\n\n').trim()}
+$('ai').addEventListener('paste',e=>{const c=e.clipboardData,html=c?.getData('text/html')||'',plain=c?.getData('text/plain')||'';
+  if(!html||c.files?.length&&!plain||/Excel\.Sheet|xmlns:x=/.test(html.slice(0,3000))||MDX.test(plain)||!/<(?:h[1-6]|strong|b|ul|ol|table)[\s>]|font-weight:\s*(?:bold|[6-9]00)/i.test(html))return;
+  let m='';try{m=htmlMd(html)}catch(_){return}const flat=s=>s.replace(/[^\p{L}\d]/gu,'');
+  if(!m||flat(m).length<flat(plain).length*.95)return;e.preventDefault();if(!document.execCommand('insertText',false,m)){const a=$('ai');a.setRangeText(m,a.selectionStart,a.selectionEnd,'end')}runBack()});
+function backNote(){const p=$('fmtBack'),ai=$('ai').value;if(!ai){p.textContent='';return}
+  p.textContent=keepOk()?`Nút Lưu file ${aiKeep.kind==='word'?'Word':'Excel'} điền tên thật vào chính file bạn chọn, giữ nguyên định dạng.`:aiKeep?'Bạn đã sửa chữ trong ô nên file lưu ra là file mới, không giữ định dạng của file đã chọn. Muốn giữ thì chọn lại file.':'Nút Lưu file Word giữ tiêu đề, chữ đậm, danh sách và bảng của câu trả lời. Muốn giữ nguyên định dạng của file AI trả về thì bấm Chọn file thay vì dán chữ.'}
+const backWord=async()=>{if(keepOk()&&aiKeep.kind==='word'){try{return (await fillWord(aiKeep.buf,mapRows())).blob}catch(_){$('fmtBack').textContent='File này có phần công cụ chưa ghi lại được, nên file lưu ra là file mới chỉ có chữ.'}}
+  const t=backMd();return MDX.test(t)||/\t/.test(t)?mdDocx(t):docx(wparas([{t:backText()}]))};
+const backExcel=async()=>{if(keepOk()&&aiKeep.kind==='excel'){try{return (await fillExcel(aiKeep.buf,mapRows())).blob}catch(_){$('fmtBack').textContent='File này có phần công cụ chưa ghi lại được, nên file lưu ra là file mới chỉ có chữ.'}}
+  return sheetOut(mdPlain(mdTabs(backMd())),true)};
 // .docx reader (zip + inflate in the browser)
 async function zipIndex(buf){
   const dv=new DataView(buf);let eo=-1;
@@ -2220,7 +2446,7 @@ async function loadAi(files){
   for(const f of files){$('msgAi').textContent=`Đang đọc "${f.name}"…`;
     try{texts.push((await readFile(f,()=>{})).replace(/\r\n?/g,'\n').trim())}
     catch(err){const k=WHY[err.message]?err.message:(/lib|Failed|network|load/i.test(String(err))?'lib':'bad');bad.push(`"${f.name}" ${WHY[k]}`)}}
-  if(texts.length){$('ai').value=texts.join('\n\n');runBack()}
+  aiKeep=null;if(texts.length){$('ai').value=texts.join('\n\n');const k=files.length===1&&/\.(docx|xlsx|xlsm)$/i.exec(files[0].name);if(k)try{aiKeep={kind:/docx/i.test(k[1])?'word':'excel',macro:/xlsm/i.test(k[1]),buf:await files[0].arrayBuffer(),text:$('ai').value}}catch(_){}runBack()}
   $('msgAi').textContent=(texts.length?`Đã đọc ${texts.length} file câu trả lời của AI và điền lại tên thật.`:'')+(bad.length?' File '+bad.join(' File '):'');
 }
 $('aiFile').addEventListener('change',e=>{loadAi(e.target.files).finally(()=>e.target.value='')});
