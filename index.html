@@ -269,8 +269,10 @@ table.xgrid .lab{white-space:nowrap}table.xgrid td.wrap .lab{white-space:normal}
 body.is-xl:not(.raw) #srcView,body.is-xl #prev{height:auto;max-height:min(78vh,860px)}
 
 /* the pieces the page adds around text take the look of the text they stand in, not the file's defaults */
-.paper span[data-n],.paper span[data-s]{font:inherit!important;color:inherit!important;letter-spacing:inherit!important;text-transform:inherit;min-height:0!important;margin:0!important}.paper mark,.paper .lab{min-height:0!important}.paper .lab{font-family:inherit!important;font-size:inherit!important;font-weight:inherit}
+.paper section.docx span[data-n],.paper section.docx span[data-s]{font:inherit!important;color:inherit!important;letter-spacing:inherit!important;text-transform:inherit;min-height:0!important;margin:0!important}.paper section.docx mark,.paper section.docx .lab{min-height:0!important}.paper section.docx .lab{font-family:inherit!important;font-size:inherit!important;font-weight:inherit}
 .paper .ln{position:relative}.paper .lnx{position:absolute;display:block;border-top:1px solid #000;height:0;min-height:0!important;line-height:0;font-size:0!important}
+
+#selbar .blk{display:none}#selbar.long .blk{display:inline-flex}#selbar.long button:not(.blk){display:none}#selq{overflow-wrap:anywhere}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 
@@ -322,7 +324,7 @@ body.is-xl:not(.raw) #srcView,body.is-xl #prev{height:auto;max-height:min(78vh,8
         <div id="manualList" aria-live="polite"></div>
       </div>
       <div id="selbar" role="dialog" aria-label="Che chữ đã bôi đen"><span>Che</span><q id="selq"></q><span>là</span>
-        <button type="button" class="g-p" data-t="person">Người</button><button type="button" class="g-l" data-t="place">Nơi chốn</button><button type="button" class="g-o" data-t="org">Tổ chức</button><button type="button" class="g-x" data-t="other">Khác</button>
+        <button type="button" data-t="doan" class="blk">Che cả đoạn</button><button type="button" class="g-p" data-t="person">Người</button><button type="button" class="g-l" data-t="place">Nơi chốn</button><button type="button" class="g-o" data-t="org">Tổ chức</button><button type="button" class="g-x" data-t="other">Khác</button>
       </div>
       <div id="prev" class="doc" aria-label="Văn bản đã tô màu"></div>
     </section>
@@ -694,7 +696,7 @@ const LEGAL=['từng đi tù','chấp hành xong án phạt tù','đang bị t�
 const ETH=['Kinh','Tày','Thái','Mường','Khmer','Khơ-me','Hoa','Nùng','Mông',"H'Mông",'H’Mông','Hmông','Dao','Gia Rai','Gia-rai','Jrai','Ê Đê','Ê-đê','Ba Na','Ba-na','Xơ Đăng','Sán Chay','Cơ Ho','Chăm','Sán Dìu','Hrê','Mnông',"M'Nông",'Ra Glai','Xtiêng','Bru-Vân Kiều','Vân Kiều','Thổ','Giáy','Cơ Tu','Gié Triêng','Mạ','Khơ Mú','Tà Ôi','Chơ Ro','Kháng','Xinh Mun','Hà Nhì','Chu Ru','Lào','La Chí','La Ha','Phù Lá','La Hủ','Lự','Lô Lô','Chứt','Mảng','Pà Thẻn','Cơ Lao','Cống','Bố Y','Si La','Pu Péo','Brâu','Ơ Đu','Rơ Măm'];
 const SENS={'sức khỏe':HEALTH,'tôn giáo':RELIG,'án tích':LEGAL};
 const T={ // type: [group, label, default on, priority]
-  role:['w','Chức danh',0,35], custom:['p','Người',1,100], person:['p','Người',1,50], org:['o','Tổ chức',1,60], place:['l','Nơi chốn',1,45], admin:['x','Địa danh',0,30],
+  role:['w','Chức danh',0,35], custom:['p','Người',1,100], doan:['x','Đoạn',1,100], person:['p','Người',1,50], org:['o','Tổ chức',1,60], place:['l','Nơi chốn',1,45], admin:['x','Địa danh',0,30],
   addr:['l','Địa chỉ',1,70], land:['l','Thửa đất',1,72], cccd:['n','Số giấy tờ',1,85], phone:['n','SĐT',1,84], email:['n','Email',1,86],
   stk:['n','Số tài khoản',1,87], mst:['n','Mã số thuế',1,86], dob:['n','Ngày sinh',1,83], plate:['n','Biển số',1,82],
   num:['n','Số',1,100], code:['n','Mã NV',1,88], hoso:['n','Mã hồ sơ',1,86], link:['n','Đường link',1,86], docno:['x','Số văn bản',0,20], money:['x','Số tiền',0,15], digits:['n','Dãy số',1,10], sens:['s','',1,95], other:['x','Thông tin',1,100]
@@ -929,6 +931,7 @@ function tables(text,push,seen){
 
 // find the one place a selected word came from, even after the text was edited around it
 function locate(text,it){
+  if(text.startsWith(it.t,it.at)&&text.slice(Math.max(0,it.at-20),it.at)===(it.pre||'')&&text.slice(it.at+it.t.length,it.at+it.t.length+20)===(it.suf||''))return [it.at,it.at+it.t.length];
   const re=new RegExp(esc(it.t).split(' ').join('\\s+'),'gu');let m,best=null,bs=-1;
   const common=(a,b,rev)=>{let n=0;while(n<a.length&&n<b.length&&(rev?a[a.length-1-n]===b[b.length-1-n]:a[n]===b[n]))n++;return n};
   while((m=re.exec(text))){const st=m.index,en=st+m[0].length;
@@ -1042,7 +1045,7 @@ function resolve(text,base,custom,manual){
     const re=new RegExp(`(?<![\\p{L}\\d])${pat}(?![\\p{L}\\d])`,'gu');let m;
     while((m=re.exec(text)))push(typeOf(it,t),m.index,m.index+m[0].length,{forced:true})}};
   list(custom.map(t=>({t})),(it,t)=>inferType(t));
-  const mType=(it,t)=>{const g=inferType(t);return ['num','email','phone'].includes(g)?g:it.type==='person'?'custom':it.type};
+  const mType=(it,t)=>{if(it.type==='doan')return 'doan';const g=inferType(t);return ['num','email','phone'].includes(g)?g:it.type==='person'?'custom':it.type};
   list(manual.filter(m=>m.at==null),mType);
   for(const it of manual.filter(m=>m.at!=null)){const hit=locate(text,it);if(hit)push(mType(it,it.t),hit[0],hit[1],{forced:true,one:true})}
   // resolve overlaps: higher priority first, then longer
@@ -1269,15 +1272,22 @@ $('prev').addEventListener('click',e=>{const m=e.target.closest('mark');if(m&&!S
 $('prev').addEventListener('keydown',e=>{const m=e.target.closest('mark');if(m&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const k=m.dataset.k;toggle(m);const s0=m.dataset.s;const n=$('prev').querySelector(`mark[data-s="${s0}"]`);n&&n.focus()}});
 
 let selText='';
-const TYPE_NAME={person:'Người',place:'Nơi chốn',org:'Tổ chức',other:'Khác'};
+const TYPE_NAME={person:'Người',place:'Nơi chốn',org:'Tổ chức',other:'Khác',doan:'Đoạn'};
 function addManual(raw,type,pos){
   const text=clean($('src').value),msg=$('msg');
   if(pos){ // a selected occurrence: hide this one place only
     let {at,end}=pos;while(at<end&&/[\s"'“”‘’()\[\],.;:!?-]/.test(text[at]))at++;while(end>at&&/[\s"'“”‘’()\[\],.;:!?-]/.test(text[end-1]))end--;
+    // a passage never stops in the middle of a word or of a piece already hidden; table cells and parts of the file are hidden apart
+    if(type==='doan'){for(const f of ents)if(res.isOn(f)&&f.s<end&&f.e>at){at=Math.min(at,f.s);end=Math.max(end,f.e)}const w=/[\p{L}\p{M}\d]/u;while(at>0&&w.test(text[at])&&w.test(text[at-1]))at--;while(end<text.length&&w.test(text[end-1])&&w.test(text[end]))end++;
+      const L=[];let from=-1,p=at;const flush=()=>{if(from>=0)L.push([from,p,0]);from=-1};
+      for(const l of text.slice(at,end).split('\n')){if(/^---.*---$/.test(l.trim()))flush();else if(l.includes('\t')){flush();let c=p;for(const x of l.split('\t')){L.push([c,c+x.length,1]);c+=x.length+1}}else if(from<0)from=p;p+=l.length+1}flush();
+      if(L.length>1){let n=0;for(let [s,e,cell] of L){e=Math.min(e,end);while(s<e&&/\s/.test(text[s]))s++;while(e>s&&/\s/.test(text[e-1]))e--;const t=text.slice(s,e);
+          if(!/[\p{L}\d]/u.test(t)||ents.some(f=>f.s<=s&&f.e>=e&&res.isOn(f))||manual.some(m=>m.at===s&&m.t===t))continue;manual.push({t,type:cell||t.length<=80?'other':'doan',at:s,pre:text.slice(Math.max(0,s-20),s),suf:text.slice(e,e+20)});n++}
+        msg.textContent=n?`Đã che ${n} chỗ trong phần bạn bôi đen.`:'Phần bạn bôi đen đã được che sẵn.';run();return true}}
     const t=text.slice(at,end);
     if(t.length<2){msg.textContent='Hãy bôi đen ít nhất 2 ký tự.';return false}
     if(!manual.some(m=>m.at===at&&m.t===t))manual.push({t,type,at,pre:text.slice(Math.max(0,at-20),at),suf:text.slice(end,end+20)});
-    msg.textContent=`Đã che “${t}” ở chỗ bạn bôi đen. Các chỗ khác có cùng chữ vẫn giữ nguyên.`;run();return true;
+    msg.textContent=type==='doan'?`Đã che cả đoạn ${t.length.toLocaleString('vi')} ký tự bạn bôi đen.`:`Đã che “${t}” ở chỗ bạn bôi đen. Các chỗ khác có cùng chữ vẫn giữ nguyên.`;run();return true;
   }
   const t=clean(raw||'').replace(/\s+/g,' ').replace(/^[\s"'“”‘’()\[\],.;:!?-]+|[\s"'“”‘’()\[\],.;:!?-]+$/g,'');
   if(t.length<2){msg.textContent='Hãy gõ hoặc bôi đen ít nhất 2 ký tự.';return false}
@@ -1287,14 +1297,16 @@ function addManual(raw,type,pos){
   if(!manual.some(m=>m.at==null&&m.t.toLowerCase()===t.toLowerCase()))manual.push({t,type});
   msg.textContent=`Đã che “${t}” ở ${n} chỗ trong văn bản.${n>1?' Muốn che một chỗ thôi thì bôi đen đúng chỗ đó thay vì gõ.':''}`;run();return true;
 }
+const shorten=t=>{t=t.replace(/\s+/g,' ').trim();return t.length>70?t.slice(0,45)+' … '+t.slice(-15):t};
 function renderManual(){
   const box=$('manualList'),text=clean($('src').value);box.textContent='';
   for(const [i,m] of manual.entries()){
+    if(i>=30){const c=document.createElement('span');c.className='small';c.textContent=`và ${manual.length-30} chỗ khác`;box.append(c);break}
     const one=m.at!=null,n=one?1:countIn(text,m.t);
     const c=document.createElement('span');c.className='chip g-'+(GRP[m.type]||'x');c.title=`Loại: ${TYPE_NAME[m.type]||'Khác'}`;
     const dot=document.createElement('button');dot.type='button';dot.className='dot';dot.setAttribute('aria-label',`Loại: ${TYPE_NAME[m.type]||'Khác'}. Bấm để đổi loại`);dot.title='Bấm để đổi loại';
     dot.addEventListener('click',()=>{const k=['person','place','org','other'];m.type=k[(k.indexOf(m.type)+1)%4];$('msg').textContent=`Đã đổi “${m.t}” sang loại ${TYPE_NAME[m.type]}.`;run()});
-    const lab=document.createElement('span');lab.textContent=`“${m.t}” · ${n} chỗ`;c.append(dot,lab);
+    const lab=document.createElement('span');lab.textContent=`“${shorten(m.t)}” · ${n} chỗ`;c.append(dot,lab);
     const btn=(txt,title,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;if(title)b.title=title;b.addEventListener('click',fn);c.append(b)};
     if(one){const all=countIn(text,m.t);if(all>1)btn(`Che cả ${all} chỗ`,'Che mọi chỗ có chữ này',()=>{manual.splice(i,1);if(!manual.some(x=>x.at==null&&x.t===m.t))manual.push({t:m.t,type:m.type});$('msg').textContent=`Đã che “${m.t}” ở ${all} chỗ.`;run()})}
     btn('Luôn che','Thêm vào danh sách luôn che trên máy này',()=>{const ta=$('custom');if(!ta.value.split('\n').map(x=>x.trim().toLowerCase()).includes(m.t.toLowerCase())){ta.value=(ta.value.trim()?ta.value.trim()+'\n':'')+m.t;ta.dispatchEvent(new Event('input'))}$('msg').textContent=`Đã thêm “${m.t}” vào danh sách luôn che.`});
@@ -1303,7 +1315,7 @@ function renderManual(){
     box.append(c);
   }
 }
-let addT='person';const GRP={person:'p',place:'l',org:'o',other:'x'};
+let addT='person';const GRP={person:'p',place:'l',org:'o',other:'x',doan:'x'};
 const setT=t=>{addT=t;$('addType').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.t===t)))};
 $('addType').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setT(b.dataset.t)});
 $('addType').addEventListener('keydown',e=>{if(!/Arrow(Left|Right|Up|Down)/.test(e.key))return;e.preventDefault();const k=['person','place','org','other'],i=(k.indexOf(addT)+(/Right|Down/.test(e.key)?1:3))%4;setT(k[i]);$('addType').querySelector(`[data-t=${k[i]}]`).focus()});
@@ -1315,20 +1327,27 @@ function hideSel(){selbar.classList.remove('show')}
 let selPos=null;
 const posOf=(node,off)=>{const el=(node.nodeType===3?node.parentElement:node)?.closest('[data-s]');if(!el||!($('prev').contains(el)||$('out').contains(el)||$('srcView').contains(el)))return null;
   if(node.nodeType!==3){off=off>0?el.textContent.length:0}return +(el.dataset.p??el.dataset.s)+off};
-document.addEventListener('selectionchange',()=>{
-  const sel=getSelection();if(!sel.rangeCount){if(!selbar.contains(document.activeElement))hideSel();return}
-  const r=sel.getRangeAt(0),t0=String(sel).replace(/\s+/g,' ').trim();
-  const where=$('prev').contains(r.commonAncestorContainer)||$('out').contains(r.commonAncestorContainer)||$('srcView').contains(r.commonAncestorContainer);
-  const st=where?posOf(r.startContainer,r.startOffset):null,en=where?posOf(r.endContainer,r.endOffset):null;
-  const t=shown&&st!=null&&en>st&&en-st<200?shown.text.slice(st,en).replace(/\s+/g,' ').trim():t0;
-  if(where&&st!=null&&en!=null&&en>st&&t.length>=2&&t.length<=80&&!/[\[\]]/.test(t)){
-    selText=t;selPos={at:st,end:en};$('selq').textContent=t;selbar.classList.add('show');
+// the marked pieces a selection touches first and last: used when it starts or ends in a blank spot
+const edges=r=>{const box=[$('prev'),$('out'),$('srcView')].find(b=>b.contains(r.commonAncestorContainer)||b===r.commonAncestorContainer);if(!box)return null;
+  const E=box.querySelectorAll('[data-s]'),q=document.createRange();let a=0,b=E.length;while(a<b){const m=(a+b)>>1;q.selectNodeContents(E[m]);r.compareBoundaryPoints(Range.END_TO_START,q)>=0?a=m+1:b=m}
+  const len=e=>e.textContent.length,at=e=>+(e.dataset.p??e.dataset.s);let f=null,l=null;for(let k=a;k<E.length;k++){q.selectNodeContents(E[k]);if(r.compareBoundaryPoints(Range.START_TO_END,q)<=0)break;if(!len(E[k]))continue;f=f||E[k];l=E[k]}
+  return f?[at(f),at(l)+len(l)]:null};
+function showSel(){
+  const sel=getSelection();if(!sel.rangeCount||sel.isCollapsed){if(!selbar.contains(document.activeElement)){selPos=null;hideSel()}return}
+  const r=sel.getRangeAt(0),c=r.commonAncestorContainer,where=[$('prev'),$('out'),$('srcView')].some(b=>b.contains(c));
+  let st=where?posOf(r.startContainer,r.startOffset):null,en=where?posOf(r.endContainer,r.endOffset):null;
+  if(where&&(st==null||en==null||r.endContainer.nodeType!==3||r.startContainer.nodeType!==3)){const g=edges(r);if(g){st=r.startContainer.nodeType===3&&st!=null?st:g[0];en=r.endContainer.nodeType===3&&en!=null?en:g[1]}}
+  const t=st!=null&&en>st?clean($('src').value).slice(st,en).trim():'';
+  if(t.length>=2){
+    const long=t.length>80||/[\t\n]/.test(t);selText=t;selPos={at:st,end:en};selbar.classList.toggle('long',long);$('selq').textContent=long?`${shorten(t)} (${t.length.toLocaleString('vi')} ký tự)`:t.replace(/\s+/g,' ');selbar.classList.add('show');
     const b=r.getBoundingClientRect(),w=selbar.offsetWidth||320,h=selbar.offsetHeight||48;
     let top=b.bottom+8;if(top+h>innerHeight-8)top=b.top-h-8;top=Math.max(8,Math.min(top,innerHeight-h-8));
     selbar.style.top=top+'px';selbar.style.left=Math.max(12,Math.min(b.left,innerWidth-w-12))+'px';
   }else if(!selbar.contains(document.activeElement)){selPos=null;hideSel()}
-});
-addEventListener('scroll',()=>{if(selbar.classList.contains('show')&&!selbar.contains(document.activeElement))hideSel()},{passive:true});
+}
+let selTm;const selSoon=()=>{clearTimeout(selTm);selTm=setTimeout(showSel,60)};
+document.addEventListener('selectionchange',selSoon);
+addEventListener('scroll',()=>{if(!getSelection().isCollapsed&&selPos)selSoon()},{passive:true,capture:true});
 selbar.addEventListener('mousedown',e=>e.preventDefault());
 selbar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!selText)return;
   addManual(selText,b.dataset.t,selPos);selText='';selPos=null;getSelection().removeAllRanges();hideSel()});
