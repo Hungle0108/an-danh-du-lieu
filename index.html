@@ -296,6 +296,7 @@ td:first-child{white-space:nowrap}
       <div class="head"><h2 id="h3s"><span class="sn">3</span>Bản gửi AI</h2><div class="tools"><button id="copyOut" class="main" type="button">Sao chép</button><button id="dlOut" class="dl" type="button">Lưu file Word</button><button id="xlOut" class="dl xl" type="button">Lưu file Excel</button></div></div>
       <label class="okline" for="ok"><input type="checkbox" id="ok"><span>Tôi đã đọc lại, không còn thông tin nhận ra người hay vụ việc. <span class="small" style="font-weight:400">(Tích để mở nút Sao chép)</span></span></label>
       <div id="out" class="doc" aria-label="Bản đã ẩn danh"></div>
+      <p id="fmt" class="small" style="margin:0" role="status"></p>
       <p id="nodl" class="small">Không tải được file? Bấm Sao chép rồi dán vào Word hoặc Excel.</p>
       <p class="small secret" style="margin:0">Không đưa tài liệu Mật, Tối mật, Tuyệt mật lên AI, kể cả khi đã che.</p>
     </section>
@@ -635,7 +636,7 @@ const clean=t=>ENT(t).normalize('NFC').replace(/[\u00a0\u2007\u202f]/g,' ').repl
 const MID=['văn','thị','đức','minh','ngọc','thanh','hữu','quốc','xuân','hồng','kim','công','đình','duy','thế','bá','quang','trọng','tiến','mạnh','hoàng','thu','phương','gia','tuấn','trung','hải','huy','hoài','bảo','khánh','thùy','diệu','mỹ'];
 const HON=['ông','bà','anh','chị','cô','chú','bác','cháu','em','đồng chí','đ/c','đc','ông/bà','tôi là','tên là','họ và tên','họ tên','người làm đơn','người ký','ký bởi','vợ là','chồng là','con là','chủ hộ','hộ','công dân','học sinh','bệnh nhân','người dân','thường gọi là','tên thường gọi','đi cùng','cùng với','đi kèm','bé','sếp','bạn','dì','cậu','thầy','cụ','thím','mợ','khách'];
 const NOT_NAMES=new Set(['hồ sơ','hồ chứa','đào tạo','lý lịch','lý do','lý luận','lý thuyết','thái độ','cao su','cao điểm','cao tốc','cao đẳng','cao học','mai táng','lâm nghiệp','lâm sản','lâm thời','vũ trang','võ trang','chu kỳ','chu trình','lưu ý','lưu trữ','lưu hành','lưu thông','đinh lăng','hà khắc','châu lục','vương quốc','triệu chứng','tăng cường','tăng trưởng','lục địa','kiều bào','khổng lồ','bạch đàn','tiêu chí','tiêu chuẩn','tiêu dùng','hàn quốc','hầu hết','từ ngày','từ khi','đàm phán','thân nhân','thạch cao','viên chức','la bàn','tống đạt','mã số','mã hóa','đặng ký','ninh bình','ninh thuận','đoàn thể','đoàn kết','đoàn viên','trương mục','dương lịch','âm dương','hoàng gia','phạm vi','phạm nhân','phan thiết','đỗ xe','ngô nghê','bùi ngùi','tô điểm','hứa hẹn','lại có','từ chối','lã chã','thái bình','thái nguyên']);
-for(const x of ['văn phòng','văn bản','văn thư','văn hóa','văn kiện','quản lý','quản trị','quản đốc','đồng ý','đồng bộ','đồng nai','đồng tháp','kim ngạch','kim loại','cung cấp','cung ứng','bàn giao','chế độ','chế tài','phù hợp','phí dịch','tôn trọng','tôn giáo','dư nợ','hoàn thành','hoàn trả','hoàn ứng','lương tháng','lương thử','lương cơ','lương thực','lương net','lương gross','lương thưởng','lương ngày','lương giờ','lương ca','lương kpi','lương cứng','lương đóng','lương chính','lương thời','lương khoán','lương sản','lương bảo','lương t','lưu file','lai xe','mã nv','mã nhân','hồ chí','cao điểm','đoàn phí','tăng ca','kim chỉ','tu van','tư vấn','thể','hàng','sạn'])NOT_NAMES.add(x);
+for(const x of ['văn phòng','văn bản','văn thư','văn hóa','văn kiện','quản lý','quản trị','quản đốc','đồng ý','đồng bộ','đồng nai','đồng tháp','kim ngạch','kim loại','cung cấp','cung ứng','bàn giao','chế độ','chế tài','phù hợp','phí dịch','tôn trọng','tôn giáo','dư nợ','hoàn thành','hoàn trả','hoàn ứng','lương tháng','lương thử','lương cơ','lương thực','lương net','lương gross','lương thưởng','lương ngày','lương giờ','lương ca','lương kpi','lương cứng','lương đóng','lương chính','lương thời','lương khoán','lương sản','lương bảo','lương t','lưu file','lai xe','mã nv','mã nhân','hồ chí','cao điểm','đoàn phí','tăng ca','kim chỉ','cam kết','tăng lương','chế lương','mã phòng','mã chức','mã dự','mã đơn','mã hàng','mã hợp','mã bộ','mã khách','mã vị','mã ca','mã công','mã cửa','mã chi','đồng phục','đồng hành','đồng thời','đồng tiền','đồng hồ','đồng nghiệp','lao động','tu van','tư vấn','thể','hàng','sạn'])NOT_NAMES.add(x);
 for(const x of [...NOT_NAMES])NOT_NAMES.add(x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d'));
 const tc=t=>t.charAt(0)+t.slice(1).toLowerCase();
 const HONSET=new Set(['ông','bà','anh','chị','cô','chú','bác','cháu','em','đ/c','đc']);
@@ -648,7 +649,7 @@ const PLAIN=[...SUR,...RARE].map(na);
 SUR.push(...new Set([...RARE,...PLAIN].filter(x=>!SUR.includes(x))));
 const RISKY=new Set([...RARE,...RARE.map(na),'Do','Ho','Ly','Vo','Vu','Ha','Mai','Cao','Thai','Tu','Ma','Au','Luc','Vien','Tieu','Han','Chau','Lam','Ngan','Lo','Vang','To','Ta','Chu','Dao','Doan','Luong','Lương','Luu','Kieu','Bach','Thach','Lai','Than','Be','Cam','Dam','Tang','Y','Ma','Nay','Lô','Vi','La','Hà','Mai','Cao','Thái','Từ','Mã','Âu','Lục','Ninh','Viên','Tiêu','Hàn','Kha','Mông','Châu','Lâm','Kim','Ngân','Lò','Vàng']);
 const SURSET=new Set(SUR);
-const STOP=new Set(['Trưởng','Phó','Chủ','Bí','Giám','Cán','Kế','Thư','Tổ','Chánh','Đội','Đại','Thượng','Trung','Thiếu','Ủy','Hội','Kính','Người','Ông','Bà','Anh','Chị','Xã','Thôn','Xóm','Phường','Huyện','Tỉnh','Quận','Năm','Ngày','Tháng','Số','Điện','Email','Theo','Tại','Hiện','Nếu','Đề','Xin','Vì','Do','Và','Nhưng','Đã','Có','Không','Cùng','Sau','Trước','Khi','UBND','HĐND','Địa','Họ','Nơi','Quê','Giới','Dân','Nghề','Ký','Ghi','Điều','Căn','Mục','Phần','Chương','Kính','Nội','Thời','Cô','Chú','Em','Hàng','Sạn','Phòng','Thầy','Đọc','Kỹ','Bộ','Chi','Dự','Tháng','Ca','Lịch','Bảng','Gửi','Nhân']);
+const STOP=new Set(['Trưởng','Phó','Chủ','Bí','Giám','Cán','Kế','Thư','Tổ','Chánh','Đội','Đại','Thượng','Trung','Thiếu','Ủy','Hội','Kính','Người','Ông','Bà','Anh','Chị','Xã','Thôn','Xóm','Phường','Huyện','Tỉnh','Quận','Năm','Ngày','Tháng','Số','Điện','Email','Theo','Tại','Hiện','Nếu','Đề','Xin','Vì','Do','Và','Nhưng','Đã','Có','Không','Cùng','Sau','Trước','Khi','UBND','HĐND','Địa','Họ','Nơi','Quê','Giới','Dân','Nghề','Ký','Ghi','Điều','Căn','Mục','Phần','Chương','Kính','Nội','Thời','Cô','Chú','Em','Hàng','Sạn','Phòng','Thầy','Đọc','Kỹ','Bộ','Chi','Dự','Tháng','Ca','Lịch','Bảng','Gửi','Nhân','Bên']);
 const PLACE_NAMES=new Set(['hà nội','hà giang','hà tĩnh','hà nam','hồ chí minh','cao bằng','lâm đồng','thái bình','thái nguyên','phan thiết','phan rang','lương sơn','mai châu','lý sơn','hà tiên','hà đông','hà tây','lê lợi','trần hưng đạo','lý thường kiệt','nguyễn trãi','nguyễn huệ','lê duẩn','hồ tùng mậu','hoàng hoa thám','phan đình phùng','trần phú','lê lai','hai bà trưng']);
 const adminBefore=t=>ADMIN_BEFORE.test(t.replace(/(?:[ \t]+(?:\p{Lu}{2,}|[Tt]iểu học|[Mm]ầm non|[Tt]rung học cơ sở|[Tt]rung học phổ thông|[Pp]hổ thông|[Đđ]a khoa|[Dd]ân tộc nội trú|[Cc]huyên|[Qq]uốc tế|[Nn]hân dân|[Ll]iên cấp|[Cc]ấp \d))+[ \t]*$/u,' '));
 const ADMIN_BEFORE=/(?:tỉnh|thành phố|tp\.?|huyện|quận|xã|phường|thị trấn|thị xã|đường|phố|thôn|xóm|ấp|bản|tổ|khu|ngõ|hẻm|trường|cầu|chợ|bệnh viện|trạm|bộ|sở|phòng|viện|chùa|đình|nhà văn hóa|sông|núi|công viên|bến|ga|khu công nghiệp|cụm công nghiệp|đại học|học viện|giải|cúp|quỹ|hội|tượng đài|lăng|đền|nhà thờ|di tích|nhà máy)[ \t]*$/iu;
@@ -906,9 +907,15 @@ let scanT=null,scanF=null;
 function detect(text,custom=[],manual=[]){
   if(scanT!==text){scanF=scan(text);scanT=text}
   return resolve(text,scanF,custom,manual)}
+// titles and headings that hold a word which is also a surname: "hợp ĐỒNG lao động", "thanh LÝ", "tăng LƯƠNG"
+const AFTER={'đồng':/(?:^|[^\p{L}])(?:hợp|hội|cộng)[ \t]+$/iu,'lý':/(?:^|[^\p{L}])(?:thanh|quản|đại|xử|hợp|pháp|tâm|vật|địa)[ \t]+$/iu,'lương':/(?:^|[^\p{L}])(?:tăng|nâng|bảng|phiếu|ứng|chế|tính|mức|trả|tiền|quỹ|kỳ|bậc|hệ số)[ \t]+$/iu,'lục':/(?:^|[^\p{L}])(?:phụ|kỷ|mục|danh)[ \t]+$/iu,'viên':/(?:^|[^\p{L}])(?:nhân|thành|tác|học|giáo|chuyên)[ \t]+$/iu};
+const notName=(text,s,e)=>{const w=text.slice(s,e).toLowerCase().split(/\s+/);if(/^(văn|thị)$/.test(w[1]||''))return false;
+  return !!AFTER[w[0]]?.test(text.slice(Math.max(0,s-12),s))||w[0]==='mã'&&w.length>1&&NOT_NAMES.has(w[0]+' '+w[1])};
 function scan(text){
   const found=[];
-  const push=(type,s,e,extra={})=>{const k=text.indexOf('\t',s);if(k>=0&&k<e){e=k;while(e>s&&text[e-1]===' ')e--}if(e>s)found.push({type,s,e,orig:text.slice(s,e),...extra})};
+  const push=(type,s,e,extra={})=>{
+    if(type==='org'||type==='person'){const g=text.slice(s,e).match(/^(.*?\S) {3,}(\S+) (\S+)/);if(g&&(type==='org'||NOT_NAMES.has((g[2]+' '+g[3]).toLowerCase()))){e=s+g[1].length;if(type==='person'&&!g[1].includes(' '))return}}
+    const k=text.indexOf('\t',s);if(k>=0&&k<e){e=k;while(e>s&&text[e-1]===' ')e--}if(type==='person'&&notName(text,s,e)||/^khu vực$/i.test(text.slice(s,e)))return;if(e>s)found.push({type,s,e,orig:text.slice(s,e),...extra})};
   for(const r of RULES){
     r.re.lastIndex=0;let m;
     while((m=r.re.exec(text))){
@@ -1085,7 +1092,7 @@ function resume(){try{
   reg={labels:new Map(d.reg.labels),cnt:d.reg.cnt||{},letters:d.reg.letters||0,info:new Map(d.reg.info)};
   const t=new Date(d.t);$('msg').textContent=`Đã mở lại phiên làm việc lúc ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}. Phiên tự xóa khi đóng thẻ.`;
   return true}catch(e){return false}}
-function fresh(text,note){hist=[];lastSig=null;$('src').value=text;sheetCap=12000;mapCap=300;flip=new Set();pins=[];manual=[];reg=newReg();$('ai').value='';$('msg').textContent=note||'';run()}
+function fresh(text,note,w){word=w||null;wordWhy='';hist=[];lastSig=null;$('src').value=text;sheetCap=12000;mapCap=300;flip=new Set();pins=[];manual=[];reg=newReg();$('ai').value='';$('msg').textContent=note||'';run()}
 try{custom=(localStorage.getItem('andanh-custom')||'').split('\n')}catch(e){}
 $('custom').value=custom.join('\n');
 
@@ -1106,7 +1113,7 @@ function run(){
     for(const f of c){if(f.pinned)continue;const sc=common(text.slice(Math.max(0,f.s-20),f.s),pn.pre,true)+common(text.slice(f.e,f.e+20),pn.suf,false)-Math.min(10,Math.abs(f.s-pn.at)/200);if(sc>bs){bs=sc;best=f}}
     if(best){best.pinned=true;pn.at=best.s}}
   res=build(text,ents,flip,reg);
-  $('ok').checked=false;gate();
+  $('ok').checked=false;gate();wordNote();
   // preview
   const sheet=text&&SHEETMK.test(text),end=drawEnd(text,sheet),cutOff=end<text.length,rowsN=cutOff&&sheet?(text.match(/\t[^\n]*(?:\n|$)/g)||[]).length:0;shownPart=text?end/text.length:1;
   let html='',p=0;const items=[];
@@ -1268,6 +1275,9 @@ selbar.addEventListener('mousedown',e=>e.preventDefault());
 selbar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!selText)return;
   addManual(selText,b.dataset.t,selPos);selText='';selPos=null;getSelection().removeAllRanges();hideSel()});
 
+const wordOk=()=>!!word&&!!res&&clean($('src').value)===word.text;
+function wordNote(){const p=$('fmt');p.textContent=!$('src').value.trim()?'':wordOk()?'Nút Lưu file Word giữ nguyên định dạng của file bạn mở, chỉ thay chỗ đã che.'+(word.pics?` ${word.pics} ảnh, biểu đồ được thay bằng khung xám cùng cỡ vì công cụ không che được chữ trong ảnh.`:'')+' Đường liên kết trở thành chữ thường; phần sửa đang theo dõi được chấp nhận hết.'
+  :'Nút Lưu file Word tạo file đơn giản, không giữ định dạng gốc, vì '+(word?'chữ đã được sửa trên trang. Muốn giữ định dạng, hãy sửa trong Word rồi mở lại file.':(wordWhy||'chỉ giữ được khi mở một file .docx')+'.')}
 function gate(){const on=$('ok').checked&&!!(res&&res.out.trim());['copyOut','dlOut','xlOut'].forEach(i=>$(i).disabled=!on)}
 $('ok').addEventListener('change',gate);
 const htmlPara=t=>t.split('\n').map(l=>`<p style="margin:0 0 6pt;font-family:'Times New Roman',serif;font-size:13pt">${H(l)||'&nbsp;'}</p>`).join('');
@@ -1290,14 +1300,14 @@ $('copyBack').addEventListener('click',e=>{const t=backText(),tt=mdTabs(t);copy(
 // ---- file export (Word built here, Excel via SheetJS) ----
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=b=>{let c=~0;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(~c)>>>0};
-function zip(files){
+async function zip(files){
   const enc=new TextEncoder(),chunks=[],central=[];let off=0;
   for(const f of files){
-    const nm=enc.encode(f.name),d=enc.encode(f.data),c=crc32(d);
-    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
-    chunks.push(new Uint8Array(h.buffer),nm,d);
-    const cd=new DataView(new ArrayBuffer(46));cd.setUint32(0,0x02014b50,true);cd.setUint16(4,20,true);cd.setUint16(6,20,true);cd.setUint16(8,0x0800,true);cd.setUint16(14,0x21,true);cd.setUint32(16,c,true);cd.setUint32(20,d.length,true);cd.setUint32(24,d.length,true);cd.setUint16(28,nm.length,true);cd.setUint32(42,off,true);
-    central.push(new Uint8Array(cd.buffer),nm);off+=30+nm.length+d.length;
+    const nm=enc.encode(f.name),d=f.raw||enc.encode(f.data),c=crc32(d),z=new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,8,true);h.setUint16(12,0x21,true);h.setUint32(14,c,true);h.setUint32(18,z.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+    chunks.push(new Uint8Array(h.buffer),nm,z);
+    const cd=new DataView(new ArrayBuffer(46));cd.setUint32(0,0x02014b50,true);cd.setUint16(4,20,true);cd.setUint16(6,20,true);cd.setUint16(8,0x0800,true);cd.setUint16(10,8,true);cd.setUint16(14,0x21,true);cd.setUint32(16,c,true);cd.setUint32(20,z.length,true);cd.setUint32(24,d.length,true);cd.setUint16(28,nm.length,true);cd.setUint32(42,off,true);
+    central.push(new Uint8Array(cd.buffer),nm);off+=30+nm.length+z.length;
   }
   const cs=central.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));
   e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
@@ -1354,7 +1364,7 @@ async function save(name,make,btn){
   catch(e){btn.textContent=e&&e.code==='declined'?'Đã hủy':'Không lưu được'}
   btn.disabled=false;setTimeout(()=>btn.textContent=old,1800);
 }
-$('dlOut').addEventListener('click',e=>save('ban-gui-AI.docx',()=>docx(wparas(res?res.parts.map(x=>x.lab?{t:`[${x.lab}]`,st:'lab'}:{t:x.t}):[])),e.currentTarget));
+$('dlOut').addEventListener('click',e=>save('ban-gui-AI.docx',async()=>{if(wordOk()){let b=null;try{b=await wordSave(word,res)}catch(_){}if(b)return b;word=null;wordWhy='file này có phần công cụ chưa ghi lại được';wordNote()}return docx(wparas(res?res.parts.map(x=>x.lab?{t:`[${x.lab}]`,st:'lab'}:{t:x.t}):[]))},e.currentTarget));
 $('xlOut').addEventListener('click',e=>save('ban-gui-AI.xlsx',()=>sheetOut(res?res.out:''),e.currentTarget));
 $('dlMap').addEventListener('click',e=>save(`bang-doi-chieu-${stamp()}.docx`,()=>mapDocx(res?res.rows:[]),e.currentTarget));
 $('xlBack').addEventListener('click',e=>save('ket-qua-da-dien-ten.xlsx',()=>sheetOut(mdTabs(backText())),e.currentTarget));
@@ -1380,19 +1390,157 @@ async function zipRead(buf,e){
   const st=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
   return await new Response(st).text();
 }
-function docxText(xml){
-  const d=new DOMParser().parseFromString(xml,'application/xml');const lines=[];let nt=0;
-  const ptext=p=>{let s='';const walk=n=>{for(const c of n.childNodes){const nn=c.nodeName;if(nn==='w:t')s+=c.textContent;else if(nn==='w:tab')s+='\t';else if(nn==='w:br'||nn==='w:cr')s+='\n';else if(nn!=='w:p'&&c.childNodes.length)walk(c)}};walk(p);return s};
-  const flat=n=>{const t=[];for(const p of n.getElementsByTagName('w:p'))t.push(ptext(p));return t.join(' ').replace(/\s+/g,' ').trim()};
-  // Word tables become one line per row, one tab between cells, under a "--- Bảng N ---" line
-  const table=tb=>{lines.push(`--- Bảng ${++nt} ---`);
+// ---- Word files that keep their look: the opened file is cleaned, read with a map back to its text nodes, and only the hidden pieces are replaced ----
+const setOf=s=>new Set(s.split(/\s+/));
+const WDROP=setOf(`w:del w:moveFrom w:rPrChange w:pPrChange w:sectPrChange w:tblPrChange w:tblPrExChange w:tblGridChange w:trPrChange w:tcPrChange w:numberingChange w:cellIns w:cellDel w:cellMerge
+ w:moveFromRangeStart w:moveFromRangeEnd w:moveToRangeStart w:moveToRangeEnd w:customXmlInsRangeStart w:customXmlInsRangeEnd w:customXmlDelRangeStart w:customXmlDelRangeEnd w:customXmlMoveFromRangeStart w:customXmlMoveFromRangeEnd w:customXmlMoveToRangeStart w:customXmlMoveToRangeEnd
+ w:permStart w:permEnd w:altChunk w:subDoc w:control w:contentPart w14:contentPart o:OLEObject w:tblCaption w:tblDescription w:customXmlPr w:smartTagPr w:sdtPr w:sdtEndPr w:delInstrText a:hlinkClick a:hlinkHover
+ w:mailMerge w:docVars w:attachedTemplate w:attachedSchema w:writeProtection w:documentProtection w:rsids w:trackRevisions w:saveThroughXslt w:smartTagType w:linkStyles w:updateFields sl:schemaLibrary w14:docId w15:docId
+ w:embedRegular w:embedBold w:embedItalic w:embedBoldItalic w:embedTrueTypeFonts w:embedSystemFonts w:saveSubsetFonts`);
+const WOPEN=setOf('w:ins w:moveTo w:smartTag w:customXml w:sdt w:sdtContent');
+const WSAFE=/^\s*(?:(?:PAGE|NUMPAGES|SECTION|SECTIONPAGES|SEQ|TOC|DATE|TIME|SYMBOL|EQ|=)(?![A-Z])|(?:PAGEREF|REF|NOTEREF)\s+_(?:Toc|Ref)\d|HYPERLINK\s+\\l\s+"_(?:Toc|Ref)\d+")/i;
+const WKIND={header:'application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml',footer:'application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml',footnotes:'application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml',endnotes:'application/vnd.openxmlformats-officedocument.wordprocessingml.endnotes+xml',comments:'application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml',styles:'application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml',numbering:'application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml',settings:'application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml',fontTable:'application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml',theme:'application/vnd.openxmlformats-officedocument.theme+xml'};
+const WTEXT=['comments','endnotes','footer','footnotes','header'],WNAME={comments:'Nhận xét trong file',endnotes:'Chú thích',footnotes:'Chú thích',header:'Đầu trang',footer:'Chân trang'};
+const RELNS='http://schemas.openxmlformats.org/officeDocument/2006/relationships',PKG='http://schemas.openxmlformats.org/package/2006/';
+const GREY='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGN4/OwVAAVjArR29mI6AAAAAElFTkSuQmCC';
+const xmlDoc=s=>{const d=new DOMParser().parseFromString(s.replace(/^\uFEFF/,''),'application/xml');if(d.getElementsByTagName('parsererror').length)throw new Error('bad');return d};
+const lift=e=>{const p=e.parentNode;if(!p)return;while(e.firstChild)p.insertBefore(e.firstChild,e);p.removeChild(e)};
+const off=e=>{if(e&&e.parentNode)e.parentNode.removeChild(e)};
+
+// takes out everything that can hold a name but is not text on the page: tracked changes, authors, links, pictures, field codes, hidden data
+function wordClean(d,rels,kept){
+  let pics=0;const all=()=>[...d.getElementsByTagName('*')],up=(e,n)=>{let r=null;for(let p=e;p&&p.nodeType===1;p=p.parentNode)if(p.nodeName===n)r=p;return r};
+  {const w=d.createTreeWalker(d,128|64),x=[];while(w.nextNode())x.push(w.currentNode);x.forEach(off)}
+  // fields: page numbers, contents and captions stay live; any other field becomes its shown text
+  {const st=[],end=f=>{if(!WSAFE.test(f.code))[...f.els,...f.junk].forEach(off)};
+    for(const e of all()){const n=e.nodeName;
+      if(n==='w:fldChar'){const k=e.getAttribute('w:fldCharType');
+        if(k==='begin'){const f={code:'',els:[e],junk:[],pre:true};st.push(f);
+          const ff=e.getElementsByTagName('w:ffData')[0];if(ff){const v=x=>{const y=ff.getElementsByTagName(x)[0];return y?y.getAttribute('w:val')??'1':null};let t=null;
+            if(ff.getElementsByTagName('w:checkBox')[0])t=/^(1|true|on)$/.test(v('w:checked')??v('w:default')??'0')?'☒':'☐';
+            else if(ff.getElementsByTagName('w:ddList')[0]){const l=ff.getElementsByTagName('w:listEntry');t=l[+(v('w:result')??v('w:default')??0)]?.getAttribute('w:val')||''}
+            if(t){const w=d.createElementNS(e.namespaceURI,'w:t');w.textContent=t;e.parentNode.insertBefore(w,e)}off(ff)}}
+        else if(st.length){const f=st.at(-1);f.els.push(e);if(k==='separate')f.pre=false;else end(st.pop())}}
+      else if(n==='w:instrText'){if(st.length){st.at(-1).code+=e.textContent;st.at(-1).els.push(e)}else off(e)}
+      else if(n==='w:t'){const f=st.find(x=>x.pre);if(f)f.junk.push(e)}
+      else if(n==='w:fldSimple'&&!WSAFE.test(e.getAttribute('w:instr')||''))lift(e)}
+    st.forEach(end)}
+  const marks=new Set();
+  for(const e of all()){const n=e.nodeName;
+    if(n==='w:del'&&e.parentNode?.nodeName==='w:trPr'){off(up(e,'w:tr')&&e.parentNode.parentNode);continue}
+    if(WDROP.has(n)){off(e);continue}
+    if(n==='w:noBreakHyphen'){const t=d.createElementNS(e.namespaceURI,'w:t');t.textContent='-';e.parentNode.replaceChild(t,e);continue}
+    if(n==='mc:Fallback'){if([...e.parentNode.childNodes].some(x=>x.nodeName==='mc:Choice'))off(e);continue}
+    if(n==='w:hyperlink'){if(/^_(Toc|Ref)\d+$/.test(e.getAttribute('w:anchor')||'')&&![...e.attributes].some(a=>a.nodeName==='r:id'))['w:tooltip','w:docLocation','w:tgtFrame'].forEach(a=>e.removeAttribute(a));else lift(e);continue}
+    if(n==='w:bookmarkStart'){if(!/^_(Toc|Ref|GoBack)\d*$/.test(e.getAttribute('w:name')||'')){marks.add(e.getAttribute('w:id'));off(e)}continue}
+    if(n==='w:comment'){e.setAttribute('w:author','Người nhận xét');e.setAttribute('w:initials','NX');e.removeAttribute('w:date');continue}
+    if(n==='wp:docPr'||/:cNvPr$/.test(n)){e.setAttribute('name','Hình '+(e.getAttribute('id')||''));e.removeAttribute('descr');e.removeAttribute('title');e.textContent='';continue}
+    if(n.startsWith('v:'))['alt','title','href','target','o:title','o:href','o:relid','o:gfxdata'].forEach(a=>e.removeAttribute(a));
+    if(n==='a:blip')e.textContent=''}
+  if(marks.size)for(const e of all())if(e.nodeName==='w:bookmarkEnd'&&marks.has(e.getAttribute('w:id')))off(e);
+  for(const e of all())if(WOPEN.has(e.nodeName))lift(e);
+  // charts, SmartArt and other embedded objects: a grey box of the same size
+  for(const g of all())if(g.nodeName==='a:graphicData'&&g===up(g,'a:graphicData')){
+    const bad=x=>x.nodeName==='a:graphicData'&&!/\/(picture|wordprocessing(Shape|Group|Canvas))$/.test(x.getAttribute('uri')||'');
+    if(!bad(g)&&![...g.getElementsByTagName('a:graphicData')].some(bad))continue;
+    const ext=[...(g.parentNode.parentNode?.childNodes||[])].find(x=>x.nodeName==='wp:extent'),A=g.namespaceURI;
+    const PN='http://schemas.openxmlformats.org/drawingml/2006/picture',cx=ext?.getAttribute('cx')||'1000000',cy=ext?.getAttribute('cy')||'1000000';
+    const pic=xmlDoc(`<pic:pic xmlns:pic="${PN}" xmlns:a="${A}" xmlns:r="${RELNS}"><pic:nvPicPr><pic:cNvPr id="0" name="Hình"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="GREY"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>`).documentElement;
+    g.textContent='';g.setAttribute('uri',PN);g.appendChild(d.importNode(pic,true))}
+  // links to other parts of the file: pictures point to the grey box, unknown ones go
+  let grey=false;
+  for(const e of all())for(const a of [...e.attributes]){if(!/\/relationships$/.test(a.namespaceURI||''))continue;
+    const isPic=e.nodeName==='a:blip'||e.nodeName==='v:imagedata'||/^v:(fill|stroke)$/.test(e.nodeName);
+    if(isPic){if(a.localName==='embed'||a.localName==='id'){a.value='rIdGrey';grey=true;if(e.nodeName==='a:blip'||e.nodeName==='v:imagedata')pics++}
+      else{e.removeAttributeNode(a);if(e.nodeName==='a:blip'&&a.localName==='link'&&!e.hasAttributeNS(a.namespaceURI,'embed')){e.setAttributeNS(a.namespaceURI,'r:embed','rIdGrey');grey=true;pics++}}}
+    else if(!(rels[a.value]&&kept.has(rels[a.value].kind)))e.removeAttributeNode(a)}
+  return {pics,grey};
+}
+
+// text of one part, in the same layout as before (one line per paragraph or table row), and for every letter the node it came from
+function wordRead(d,ctx){
+  const o={t:'',g:[]},seen=new Set();let first=true;
+  const put=(s,n,a)=>{if(!s)return;if(n){const l=o.g.at(-1);if(n._i==null){n._i=ctx.nodes.length;ctx.nodes.push(n)}if(l&&l.n===n&&l.a+l.e-l.s===a&&l.e===o.t.length)l.e+=s.length;else o.g.push({s:o.t.length,e:o.t.length+s.length,n,a})}o.t+=s};
+  const line=()=>{if(!first)o.t+='\n';first=false};
+  const runs=p=>{const r=[],walk=n=>{for(const c of n.childNodes){const k=c.nodeName;
+      if(k==='w:t'||k==='m:t')r.push({t:c.textContent,n:c});else if(k==='w:tab'||k==='w:ptab')r.push({t:'\t'});else if(k==='w:br'||k==='w:cr')r.push({t:'\n'});
+      else if(k==='v:textpath'){const a=c.getAttributeNode('string');if(a&&a.value)r.push({t:a.value,n:a})}
+      else if(k!=='w:p'&&k!=='w:pPr'&&c.childNodes.length)walk(c)}};walk(p);return r};
+  // tabs (in cells: any white space) become one space, so a row or line never breaks
+  const emit=(rs,cell)=>{let gap=null,any=false;
+    for(const r of rs){const t=r.t;let a=0;for(let j=0;j<=t.length;j++){const w=j<t.length&&(t[j]==='\t'||cell&&/\s/.test(t[j]));if(j<t.length&&!w)continue;
+      if(j>a){if(gap&&(any||!cell))put(' ',gap.n,gap.a);gap=null;any=true;put(t.slice(a,j),r.n,a)}if(w&&!gap)gap={n:r.n,a:j};a=j+1}}
+    if(gap&&!cell)put(' ',gap.n,gap.a);return any};
+  const table=tb=>{line();o.t+=`--- Bảng ${++ctx.nt} ---`;
     for(const tr of tb.childNodes){if(tr.nodeName!=='w:tr')continue;const cells=[];
-      for(const tc of tr.childNodes){if(tc.nodeName!=='w:tc')continue;cells.push(flat(tc));const sp=tc.getElementsByTagName('w:gridSpan')[0];const k=sp?+sp.getAttribute('w:val')||1:1;for(let i=1;i<k;i++)cells.push('')}
-      if(cells.some(c=>c))lines.push(cells.join('\t').replace(/\t+$/,''))}
-    lines.push('')};
-  const walk=n=>{for(const c of n.childNodes){if(c.nodeName==='w:p')lines.push(ptext(c).replace(/\t+/g,' '));else if(c.nodeName==='w:tbl')table(c);else if(c.nodeType===1)walk(c)}};
+      for(const tc of tr.childNodes){if(tc.nodeName!=='w:tc')continue;const rs=[];for(const p of tc.getElementsByTagName('w:p')){if(rs.length)rs.push({t:' '});rs.push(...runs(p))}
+        cells.push(rs);const sp=tc.getElementsByTagName('w:gridSpan')[0];for(let i=1,k=sp?+sp.getAttribute('w:val')||1:1;i<k;i++)cells.push([])}
+      const has=rs=>rs.some(r=>/\S/.test(r.t));while(cells.length&&!has(cells.at(-1)))cells.pop();if(!cells.length)continue;
+      line();cells.forEach((rs,i)=>{if(i)o.t+='\t';emit(rs,true)})}
+    line()};
+  const walk=n=>{for(const c of n.childNodes){const k=c.nodeName;
+    if(k==='w:p'){if(seen.has(c))continue;seen.add(c);line();emit(runs(c),false);for(const b of c.getElementsByTagName('w:txbxContent'))walk(b)}
+    else if(k==='w:tbl')table(c);else if(c.nodeType===1)walk(c)}};
   walk(d.getElementsByTagName('w:body')[0]||d.documentElement);
-  return lines.join('\n');
+  return o;
+}
+
+async function wordOpen(buf){
+  const idx=await zipIndex(buf);
+  const dirOf=p=>p.replace(/[^/]*$/,''),join=(base,t)=>{if(t[0]==='/')return t.slice(1);const o=[];for(const x of (base+t).split('/'))x==='..'?o.pop():x!=='.'&&o.push(x);return o.join('/')};
+  const relsOf=async p=>{const f=dirOf(p)+'_rels/'+p.slice(dirOf(p).length)+'.rels',out={};if(!idx[f])return out;
+    for(const r of xmlDoc(await zipRead(buf,idx[f])).getElementsByTagName('*'))if(r.localName==='Relationship')out[r.getAttribute('Id')]={kind:r.getAttribute('Type').split('/').pop(),to:r.getAttribute('TargetMode')==='External'?null:join(dirOf(p),r.getAttribute('Target'))};return out};
+  const main=Object.values(await relsOf('')).find(r=>r.kind==='officeDocument')?.to||'word/document.xml';
+  if(!idx[main])throw new Error('bad');
+  const parts=[],mr=await relsOf(main),kept=new Set(Object.keys(WKIND));
+  const add=async(path,kind,id,name,rels)=>{const d=xmlDoc(await zipRead(buf,idx[path]));parts.push({kind,id,name,d,...wordClean(d,rels,kind==='main'?kept:new Set())})};
+  for(const id in mr)if(!kept.has(mr[id].kind)||!mr[id].to||!idx[mr[id].to])delete mr[id];
+  await add(main,'main','','document.xml',mr);
+  if(!parts[0].d.getElementsByTagName('w:body').length)throw new Error('bad');
+  let n=0;for(const id in mr)await add(mr[id].to,mr[id].kind,id,mr[id].kind+(++n)+'.xml',await relsOf(mr[id].to));
+  // one text for the whole file
+  const ctx={nodes:[],nt:0},T={t:'',g:[]};
+  const join2=(o,head)=>{const a=o.t.length-o.t.trimStart().length,body=o.t.trim();if(!body&&head)return;T.t+=head;const m=T.t.length-a,z=T.t.length+body.length;for(const s of o.g){const b=Math.max(s.s+m,T.t.length),e=Math.min(s.e+m,z);if(e>b)T.g.push({s:b,e,n:s.n,a:s.a+b-s.s-m})}T.t+=body};
+  join2(wordRead(parts[0].d,{...ctx,nodes:ctx.nodes}),'');
+  for(const k of WTEXT)for(const p of parts)if(p.kind===k)join2(wordRead(p.d,{nodes:ctx.nodes,nt:0}),`\n\n--- ${WNAME[k]} ---\n`);
+  const w={parts,nodes:ctx.nodes,raw:T.t,g:T.g,pics:parts.reduce((a,p)=>a+p.pics,0)};
+  // the page works on tidied text (accents joined, odd spaces out): keep the map in step with it
+  w.text=clean(T.t);
+  if(w.text!==T.t){const at=new Int32Array(T.t.length+1);let q=0,ok='';for(const m of T.t.matchAll(/&#?\w+;|\P{M}\p{M}*|\p{M}+/gu)){const c=clean(m[0]);for(let i=0;i<m[0].length;i++)at[m.index+i]=c.length?q+Math.min(i,c.length-1):-1;ok+=c;q+=c.length}
+    if(ok!==w.text)w.g=null;else w.at=at}
+  return w;
+}
+
+// writes the hidden pieces into a copy of the opened file; null when the result does not read back exactly as the text on the page
+async function wordSave(w,res){
+  const cuts=new Map(),cut=(n,a,b,lab)=>{if(!cuts.has(n))cuts.set(n,[]);cuts.get(n).push([a,b,lab])};
+  let gi=0;const back=w.at&&(()=>{const r=new Int32Array(w.text.length+1).fill(-1);for(let i=w.raw.length-1;i>=0;i--)if(w.at[i]>=0)r[w.at[i]]=i;r[w.text.length]=w.raw.length;for(let i=w.text.length-1;i>=0;i--)if(r[i]<0)r[i]=r[i+1];return r})();
+  const rawAt=i=>back?back[i]:i;
+  for(let i=0;i<res.parts.length;i++){const x=res.parts[i];if(!x.lab)continue;const a=rawAt(res.parts[i-1].s+res.parts[i-1].t.length),b=rawAt(res.parts[i+1].s);
+    while(gi<w.g.length&&w.g[gi].e<=a)gi++;
+    let f=null,l=null;for(let k=gi;k<w.g.length&&w.g[k].s<b;k++){const g=w.g[k],s=Math.max(a,g.s),e=Math.min(b,g.e);if(!f)f={n:g.n,a:g.a+s-g.s};l={n:g.n,b:g.a+e-g.s}}
+    if(!f)return null;const lab=`[${x.lab}]`;
+    if(f.n===l.n)cut(f.n,f.a,l.b,lab);else{cut(f.n,f.a,Infinity,lab);for(let k=f.n._i+1;k<l.n._i;k++)cut(w.nodes[k],0,Infinity,'');cut(l.n,0,l.b,'')}}
+  const old=[];
+  try{
+    for(const [n,c] of cuts){const t=n.textContent;old.push([n,t]);let o='',p=0;for(const [a,b,lab] of c){o+=t.slice(p,a)+lab;p=Math.min(b,t.length)}n.textContent=o+t.slice(p);if(n.nodeType===1&&n.nodeName==='w:t')n.setAttribute('xml:space','preserve')}
+    // names left in settings that are not text (style names, list labels, field codes)
+    const names=res.rows.flatMap(r=>r.orig).filter(x=>x.length>3);let k=0;const seen=new Map();
+    const hide=v=>{if(!/[^\x00-\x7f]|\s|@|\d{8}/.test(v))return v;if(!seen.has(v)){const c=clean(v).toLowerCase();seen.set(v,names.some(x=>c.includes(x.toLowerCase()))?'Mục '+(++k):v)}return seen.get(v)};
+    const files=[],greyUsed=w.parts.some(p=>p.grey),H1='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    const rel=(id,kind,to)=>`<Relationship Id="${X(id)}" Type="${RELNS}/${kind}" Target="${to}"/>`,rels=x=>`${H1}<Relationships xmlns="${PKG}relationships">${x}</Relationships>`;
+    for(const p of w.parts){
+      for(const e of p.d.getElementsByTagName('*')){for(const a of e.attributes)if(a.value.length>3&&a.nodeName!=='string'&&!a.nodeName.startsWith('xmlns')){const v=hide(a.value);if(v!==a.value)a.value=v}
+        if(e.nodeName==='w:instrText'){const v=hide(e.textContent);if(v!==e.textContent)e.textContent=' SEQ x '}}
+      files.push({name:'word/'+p.name,data:H1+new XMLSerializer().serializeToString(p.d.documentElement)});
+      const r=(p.kind==='main'?w.parts.filter(q=>q!==p).map(q=>rel(q.id,q.kind,q.name)).join(''):'')+(p.grey?rel('rIdGrey','image','media/khung.png'):'');
+      if(r)files.push({name:`word/_rels/${p.name}.rels`,data:rels(r)})}
+    if(greyUsed)files.push({name:'word/media/khung.png',raw:Uint8Array.from(atob(GREY),c=>c.charCodeAt(0))});
+    const blob=await zip([{name:'[Content_Types].xml',data:`${H1}<Types xmlns="${PKG}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>${w.parts.map(p=>`<Override PartName="/word/${p.name}" ContentType="${p.kind==='main'?'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml':WKIND[p.kind]}"/>`).join('')}</Types>`},
+      {name:'_rels/.rels',data:rels(rel('rId1','officeDocument','word/document.xml'))},...files]);
+    const again=await wordOpen(await blob.arrayBuffer()),flat=s=>s.replace(/\s+/g,'');
+    return flat(again.text)===flat(clean(res.out))?blob:null;
+  }finally{for(const [n,t] of old)n.textContent=t}
 }
 const libs={};
 // the offline copy of this page carries the libraries inside it (<script type="text/plain" id="lib-NAME">)
@@ -1467,6 +1615,7 @@ function xmlLines(xml,para,run){
   for(const p of d.getElementsByTagName(para)){let t='';const walk=n=>{for(const c of n.childNodes){if(c.nodeName===run)t+=c.textContent;else if(/:(tab)$/.test(c.nodeName))t+='\t';else if(/:(br|cr|line-break)$/.test(c.nodeName))t+='\n';else if(c.nodeName!==para&&c.childNodes.length)walk(c)}};walk(p);out.push(t)}
   return out.join('\n');
 }
+let lastWord=null,word=null,wordWhy='';// word: the opened .docx, kept in this tab only, for saving with its look
 async function readZipDoc(buf,ext){
   const idx=await zipIndex(buf);
   if(ext==='pptx'){
@@ -1477,11 +1626,7 @@ async function readZipDoc(buf,ext){
     return t.join('\n\n');
   }
   if(ext==='odt'){if(!idx['content.xml'])throw new Error('bad');const x=await zipRead(buf,idx['content.xml']);const d=new DOMParser().parseFromString(x,'application/xml');return [...d.getElementsByTagName('*')].filter(e=>e.nodeName==='text:p'||e.nodeName==='text:h').map(e=>e.textContent).join('\n')}
-  if(!idx['word/document.xml'])throw new Error('bad');
-  let text=docxText(await zipRead(buf,idx['word/document.xml']));
-  const extra=Object.keys(idx).filter(n=>/^word\/(header\d*|footer\d*|footnotes|endnotes|comments)\.xml$/.test(n)).sort();
-  for(const n of extra){const t=docxText(await zipRead(buf,idx[n])).trim();if(t)text+=`\n\n--- ${/header/.test(n)?'Đầu trang':/footer/.test(n)?'Chân trang':/comments/.test(n)?'Nhận xét trong file':'Chú thích'} ---\n`+t}
-  return text;
+  const w=await wordOpen(buf);lastWord=w.g?w:null;return w.raw;
 }
 const WHY={
   doc:'là file .rtf. Mở bằng Word, chọn Tệp › Lưu thành, chọn kiểu .docx rồi chọn lại file đó; hoặc sao chép nội dung và dán vào ô.',
@@ -1512,13 +1657,13 @@ async function readFile(f,say){
 }
 async function loadFiles(files){
   files=[...files];if(!files.length)return;
-  const msg=$('msg');const texts=[],bad=[];hiddenTabs=[];
+  const msg=$('msg');const texts=[],bad=[];hiddenTabs=[];lastWord=null;
   for(const [i,f] of files.entries()){
     const say=x=>msg.textContent=`Đang đọc file ${files.length>1?(i+1)+'/'+files.length+' ':''}"${f.name}"${x?', '+x:''}…`;say('');
     try{const t=(await readFile(f,say)).replace(/\r\n?/g,'\n').trim();texts.push(files.length>1?`=== Tài liệu ${texts.length+1} ===\n${t}`:t)}
     catch(err){const k=WHY[err.message]?err.message:(/lib|Failed|network|load/i.test(String(err))?'lib':'bad');bad.push(`"${f.name}" ${WHY[k]}`)}
   }
-  if(texts.length)fresh(texts.join('\n\n'));const ocrNote=lastOcr?' Chữ đọc từ ảnh có thể sai dấu: hãy so lại với bản gốc.':'';lastOcr=false;
+  if(texts.length)fresh(texts.join('\n\n'),'',files.length===1?lastWord:null);if(files.length>1){wordWhy='đang mở nhiều file cùng lúc';wordNote()}lastWord=null;const ocrNote=lastOcr?' Chữ đọc từ ảnh có thể sai dấu: hãy so lại với bản gốc.':'';lastOcr=false;
   msg.textContent=(texts.length?`Đã đọc ${texts.length} file (kể cả đầu/chân trang, ghi chú, mọi trang tính). Tên file không đưa vào bản gửi AI.${hiddenTabs.length?` Có ${hiddenTabs.length} trang tính đang ẩn trong Excel cũng được đưa vào: ${hiddenTabs.join(', ')}. Hãy xem lại, không cần thì xóa khỏi file.`:''}${ocrNote}`:'')+(bad.length?(texts.length?' ':'')+'File '+bad.join(' File '):'');
 }
 const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}`};
