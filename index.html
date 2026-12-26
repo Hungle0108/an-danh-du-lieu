@@ -1479,7 +1479,7 @@ function moMau(){
     const x=document.createElement('button');x.type='button';x.textContent='Bỏ mẫu này';x.addEventListener('click',()=>{L[i]=null;w.remove();$('mauSave').disabled=!L.some(Boolean)});w.append(h,p,x);box.append(w)});
   d.showModal()}
 $('mauBtn').addEventListener('click',moMau);$('mauClose').addEventListener('click',()=>$('mauDlg').close());
-$('mauSave').addEventListener('click',e=>save('mau-sai.json',async()=>new Blob([JSON.stringify({ban:'v7.7',mau:$('mauDlg').L.filter(Boolean).map(m=>({...m,nhom:'Lỗi thật',giu:m.loi==='nhầm'?[m.cho]:[]}))},null,1)],{type:'application/json'}),e.currentTarget));
+$('mauSave').addEventListener('click',e=>save('mau-sai.json',async()=>new Blob([JSON.stringify({ban:'v7.8',mau:$('mauDlg').L.filter(Boolean).map(m=>({...m,nhom:'Lỗi thật',giu:m.loi==='nhầm'?[m.cho]:[]}))},null,1)],{type:'application/json'}),e.currentTarget));
 const mauNut=()=>{$('mauBar').hidden=!(manual.some(m=>m.type!=='doan')||pins.length||flip.size)};
 let addT='person';const GRP={person:'p',place:'l',org:'o',other:'x',doan:'x'};
 const setT=t=>{addT=t;$('addType').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.t===t)))};
@@ -1507,11 +1507,14 @@ function showSel(){
   if(t.length>=2){
     const long=t.length>80||/[\t\n]/.test(t);selText=t;selPos={at:st,end:en};selbar.classList.toggle('long',long);$('selq').textContent=long?`${shorten(t)} (${t.length.toLocaleString('vi')} ký tự)`:t.replace(/\s+/g,' ');selbar.classList.add('show');
     const b=r.getBoundingClientRect(),w=selbar.offsetWidth||320,h=selbar.offsetHeight||48;
-    let top=b.bottom+8;if(top+h>innerHeight-8)top=b.top-h-8;top=Math.max(8,Math.min(top,innerHeight-h-8));
+    const head=document.querySelector('.tb-steps')?.closest('header,.topbar,nav')?.getBoundingClientRect(),low=Math.max(8,(head?.bottom||0)+8);let top=b.bottom+8;if(top+h>innerHeight-8)top=b.top-h-8;if(top<low)top=innerHeight-h-16;top=Math.max(low,Math.min(top,innerHeight-h-8));
     selbar.style.top=top+'px';selbar.style.left=Math.max(12,Math.min(b.left,innerWidth-w-12))+'px';
   }else if(!selbar.contains(document.activeElement)){selPos=null;hideSel()}
 }
-let selTm;const selSoon=()=>{clearTimeout(selTm);selTm=setTimeout(showSel,60)};
+// the bar waits until the mouse button is up: shown earlier it lies under the pointer and breaks the drag
+let selTm,selHold=false;const selSoon=()=>{clearTimeout(selTm);selTm=setTimeout(()=>{if(!selHold)showSel()},60)};
+addEventListener('mousedown',e=>{if(e.button||selbar.contains(e.target))return;selHold=true;if([$('prev'),$('out'),$('srcView')].some(b=>b.contains(e.target)))hideSel()},true);
+for(const n of ['mouseup','dragend','blur'])addEventListener(n,()=>{if(selHold){selHold=false;selSoon()}},true);
 document.addEventListener('selectionchange',selSoon);
 addEventListener('scroll',()=>{if(!getSelection().isCollapsed&&selPos)selSoon()},{passive:true,capture:true});
 selbar.addEventListener('mousedown',e=>e.preventDefault());
@@ -1668,6 +1671,21 @@ function pdfPaintOut(d,i,cv,scale){const c=cv.getContext('2d',{willReadFrequentl
     c.fillStyle=`rgb(${t.top.slice(1).join()})`;c.fillRect(t.x,t.y,t.w,t.h);if(keep.length<t.h*.35)for(const [y,...q] of keep){c.fillStyle=`rgb(${q.join()})`;c.fillRect(t.x,t.y+y,t.w,1)}}
   for(const {b,top,x} of todo){if(!b.first)continue;const t=`[${b.f.label}]`,room=(b.room-b.b[0])*scale;let fs=b.h0*scale;const F=()=>c.font=`${fs}px "Times New Roman","Liberation Serif",serif`;F();const w=c.measureText(t).width;if(w>room){fs*=room/w;F()}c.fillStyle=top[1]+top[2]+top[3]>380?'#0a3d91':'#fff';c.textBaseline='alphabetic';c.fillText(t,b.b[0]*scale,(b.b[3]-b.h*.25)*scale);b.lw=c.measureText(t).width/scale}
   return runs}
+
+// words on a PDF page are separate boxes, so a drag that starts or ends in a blank spot would lose its place: take the nearest letter instead
+const pdfAt=(box,x,y)=>{let pg=null,far=1e9;for(const p of box.querySelectorAll('.pdfpg')){const r=p.getBoundingClientRect(),v=Math.max(r.top-y,y-r.bottom,0);if(v<far&&p.querySelector('.tl>span')){far=v;pg=p}}
+  if(!pg)return null;let el=null,R=null,bv=1e9,bh=1e9;for(const s of pg.querySelectorAll('.tl>span')){const r=s.getBoundingClientRect(),v=Math.max(r.top-y,y-r.bottom,0),h=Math.max(r.left-x,x-r.right,0);if(v<bv-.5||v<bv+.5&&h<bh){bv=Math.min(v,bv);bh=h;el=s;R=r}}
+  const n=el?.firstChild;if(!n)return null;const len=n.data.length;if(x<=R.left)return [n,0];if(x>=R.right)return [n,len];
+  const q=document.createRange();for(let i=0;i<len;i++){q.setStart(n,i);q.setEnd(n,i+1);const c=q.getBoundingClientRect();if(x<(c.left+c.right)/2)return [n,i]}return [n,len]};
+let pdfPull=null;
+addEventListener('mousedown',e=>{if(e.button||e.detail>1||!e.target.closest?.('.pdfpg'))return;const box=[...document.querySelectorAll('#srcView,#prev,#out')].find(b=>b.contains(e.target)),at=box&&pdfAt(box,e.clientX,e.clientY);if(!at)return;
+  e.preventDefault();const s=getSelection(),more=e.shiftKey&&s.anchorNode&&box.contains(s.anchorNode);document.activeElement?.blur?.();const from=more?[s.anchorNode,s.anchorOffset]:at;if(more)s.setBaseAndExtent(...from,...at);else s.removeAllRanges();
+  clearInterval(pdfPull?.tm);const D=pdfPull={box,from,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,on:false};
+  D.go=()=>{if(!D.from[0].isConnected)return;const to=pdfAt(box,D.x,D.y);if(to)getSelection().setBaseAndExtent(...D.from,...to)};
+  // near the edge the page moves on by itself, as in any other text
+  D.tm=setInterval(()=>{if(!D.on)return;const r=box.getBoundingClientRect(),up=D.y<Math.max(r.top,0)+14,dn=D.y>Math.min(r.bottom,innerHeight)-14;if(!up&&!dn)return;const k=up?-16:16,was=box.scrollTop;box.scrollTop+=k;if(box.scrollTop===was)scrollBy({top:k,behavior:'instant'});D.go()},40)});
+addEventListener('mousemove',e=>{const D=pdfPull;if(!D)return;if(!(e.buttons&1)){clearInterval(D.tm);pdfPull=null;return}D.x=e.clientX;D.y=e.clientY;if(!D.on&&Math.hypot(D.x-D.x0,D.y-D.y0)<4)return;D.on=true;D.go()});
+for(const n of ['mouseup','blur'])addEventListener(n,()=>{if(pdfPull){clearInterval(pdfPull.tm);pdfPull=null}});
 
 function pdfView(d){const S=4/3,mc=document.createElement('canvas').getContext('2d');let io=null,items=[],jobs=Promise.resolve();
   const layer=(runs)=>runs.filter(r=>r.s!=null).map(r=>{const t=d.text.slice(r.s,r.e),fs=r.h*S;mc.font=`${fs}px "Times New Roman",serif`;const k=(r.b[2]-r.b[0])*S/Math.max(1,mc.measureText(t).width);return `<span data-s="${r.s}" style="left:${(r.b[0]*S).toFixed(1)}px;top:${(r.b[1]*S).toFixed(1)}px;font-size:${fs.toFixed(1)}px;transform:scaleX(${k.toFixed(3)})">${H(t)}</span>`}).join(' ');
