@@ -267,6 +267,10 @@ table.xgrid tr.gap td{color:#7b8794;font-style:italic;background:#fafbfc}
 .xltabs>div{flex:none}
 table.xgrid .lab{white-space:nowrap}table.xgrid td.wrap .lab{white-space:normal}
 body.is-xl:not(.raw) #srcView,body.is-xl #prev{height:auto;max-height:min(78vh,860px)}
+
+/* the pieces the page adds around text take the look of the text they stand in, not the file's defaults */
+.paper span[data-n],.paper span[data-s]{font:inherit!important;color:inherit!important;letter-spacing:inherit!important;text-transform:inherit;min-height:0!important;margin:0!important}.paper mark,.paper .lab{min-height:0!important}.paper .lab{font-family:inherit!important;font-size:inherit!important;font-weight:inherit}
+.paper .ln{position:relative}.paper .lnx{position:absolute;display:block;border-top:1px solid #000;height:0;min-height:0!important;line-height:0;font-size:0!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 
@@ -708,7 +712,7 @@ const RULES=[
   R('link',`(?:https?://)?(?:www\\.|m\\.)?(?:facebook|fb|zalo|tiktok|youtube|instagram|twitter|x)\\.(?:com|me|vn)/[^\\s,;)\\]]+`),
   R('role',`(?<!\\p{L})${alt(['phó chủ tịch','chủ tịch','PCT','phó bí thư','bí thư','phó trưởng công an','trưởng công an','chỉ huy trưởng quân sự','chỉ huy trưởng','trưởng trạm y tế','trạm trưởng','hiệu trưởng','phó giám đốc','giám đốc','chánh văn phòng','kế toán trưởng','công chức địa chính','công chức tư pháp','chủ nhiệm HTX','trưởng ban','trưởng thôn','trưởng ấp','trưởng xóm','trưởng bản'])}(?:[ \\t]+(?:UBND|HĐND|MTTQ|Đảng[ \\t]+ủy|đảng[ \\t]+ủy|Công[ \\t]+an|công[ \\t]+an|Hội[ \\t]+\\p{L}+(?:[ \\t]+\\p{L}+)?|trường|Trường))?[ \\t]+${alt(['thị trấn','xã','phường','thôn','xóm','ấp','bản','huyện','quận'])}(?:[ \\t]+${CAP}){0,3}`),
   R('org',`(?<!\\p{L})${alt(['công ty','doanh nghiệp tư nhân','doanh nghiệp','DNTN','hợp tác xã','HTX','tập đoàn','cửa hàng','nhà hàng','khách sạn','xưởng'])}(?:[ \\t]+(?:\\p{Lu}[\\p{L}&.\\-]*|${alt(['TNHH','cổ phần','một thành viên','MTV','xây dựng','thương mại','dịch vụ','đầu tư','phát triển','sản xuất','công nghệ','kỹ thuật','vận tải','tư vấn','thiết kế','môi trường','nông nghiệp','xuất nhập khẩu','và','dựng','mại','vụ','tư','triển','xuất','nghệ','thuật','tải','vấn','kế','trường','nghiệp','khẩu','phần','viên','thành','một','nhập','phẩm','thực','dụng','chế','biến','bất','động','sản','khí','điện','tử','may','mặc','liệu','vật'])}|\\d+))+`),
-  R('place',`(?<!\\p{L})(?<!cơ |phiên |biên |văn |tài |kịch |ấn |nguyên |xuất )${alt(['tổ dân phố','khu phố','thôn','xóm','ấp','bản','buôn','làng','khối','tổ','khu','đội'])}(?:[ ]+|[ ]*\\n[ ]*)(?!${alt(['kinh doanh','kỹ thuật','hành chính','văn phòng','nhân sự','kế toán','bảo vệ','vận hành','chăm sóc','telesales','trực','giám sát','sản xuất','dự án'])}(?!\\p{L}))(?:\\d+[A-Za-z]?(?![\\p{L}\\d]|[.,]\\d)(?![ ]*(?:người|bạn|nhân viên|đtv|em|anh|chị|thành viên|chiếc|cái|máy|đội|tổ|ca|giờ|ngày|tháng|lần|%)(?!\\p{L}))|${CAP}(?:[ \\t]+${CAP}){0,2})`),
+  R('place',`(?<!\\p{L})(?<!cơ |phiên |biên |BIÊN |Biên |PHIÊN |VĂN |văn |tài |kịch |ấn |nguyên |xuất )${alt(['tổ dân phố','khu phố','thôn','xóm','ấp','bản','buôn','làng','khối','tổ','khu','đội'])}(?:[ ]+|[ ]*\\n[ ]*)(?!${alt(['kinh doanh','kỹ thuật','hành chính','văn phòng','nhân sự','kế toán','bảo vệ','vận hành','chăm sóc','telesales','trực','giám sát','sản xuất','dự án'])}(?!\\p{L}))(?:\\d+[A-Za-z]?(?![\\p{L}\\d]|[.,]\\d)(?![ ]*(?:người|bạn|nhân viên|đtv|em|anh|chị|thành viên|chiếc|cái|máy|đội|tổ|ca|giờ|ngày|tháng|lần|%)(?!\\p{L}))|${CAP}(?:[ \\t]+${CAP}){0,2})`),
   R('admin',`(?<!\\p{L})${alt(['thành phố','thị trấn','thị xã','xã','phường','huyện','quận','tỉnh'])}[ \\t]+${NAME}`),
   R('addr',`(?<!\\p{L})${alt(['số nhà'])}[ \\t]*\\d+[A-Za-z0-9/]*(?:[ \\t]*,?[ \\t]*${alt(['ngõ','ngách','hẻm','kiệt','đường','phố'])}[ \\t]+[^,.;\\n]{1,40})?`),
   R('addr',`(?<![\\p{L}\\d])(?:${ci('số')}[ \\t]*)?\\d+[A-Za-z]?(?:/\\d+)*[ \\t]*,?[ \\t]*${alt(['ngõ','ngách','hẻm','kiệt','đường','phố'])}[ \\t]+[^,.;\\n]{1,40}`),
@@ -940,6 +944,11 @@ function detect(text,custom=[],manual=[]){
   return resolve(text,scanF,custom,manual)}
 // titles and headings that hold a word which is also a surname: "hợp ĐỒNG lao động", "thanh LÝ", "tăng LƯƠNG"
 const AFTER={'đồng':/(?:^|[^\p{L}])(?:hợp|hội|cộng)[ \t]+$/iu,'lý':/(?:^|[^\p{L}])(?:thanh|quản|đại|xử|hợp|pháp|tâm|vật|địa)[ \t]+$/iu,'lương':/(?:^|[^\p{L}])(?:tăng|nâng|bảng|phiếu|ứng|chế|tính|mức|trả|tiền|quỹ|kỳ|bậc|hệ số)[ \t]+$/iu,'lục':/(?:^|[^\p{L}])(?:phụ|kỷ|mục|danh)[ \t]+$/iu,'viên':/(?:^|[^\p{L}])(?:nhân|thành|tác|học|giáo|chuyên)[ \t]+$/iu};
+const UNIT=/(?<!\p{L})(?:BAN[ \n]+(?:CHỈ ĐẠO|CHỈ HUY|THƯỜNG VỤ|THƯỜNG TRỰC|TỔ CHỨC|CHẤP HÀNH|GIÁM ĐỐC|GIÁM HIỆU|GIÁM KHẢO|QUẢN LÝ|QUẢN TRỊ|KIỂM SOÁT|KIỂM TRA|TUYÊN GIÁO|DÂN VẬN|NỘI CHÍNH|KINH TẾ|PHÁP CHẾ|BIÊN TẬP|THƯ KÝ|THANH TRA|CÁN SỰ|ĐẠI DIỆN|TIẾP CÔNG DÂN|ĐIỀU HÀNH|TÀI CHÍNH|KẾ HOẠCH|ĐỐI NGOẠI)|HỘI ĐỒNG[ \n]+(?:QUẢN TRỊ|THÀNH VIÊN|NHÂN DÂN|XÉT DUYỆT|THI ĐUA|TRƯỜNG|KHOA HỌC|TUYỂN DỤNG|KỶ LUẬT|QUẢN LÝ)|PHÒNG[ \n]+(?:HÀNH CHÍNH|TỔ CHỨC|KẾ TOÁN|TÀI CHÍNH|NHÂN SỰ|KINH DOANH|KỸ THUẬT|KẾ HOẠCH|ĐÀO TẠO|VẬT TƯ|PHÁP CHẾ|DỰ ÁN|VĂN HÓA|VĂN HOÁ|NỘI VỤ|TƯ PHÁP|KINH TẾ|QUẢN TRỊ|CÔNG NGHỆ|MARKETING|THANH TRA)|ĐẢNG (?:ỦY|UỶ|BỘ)|CÔNG ĐOÀN|(?:ỦY|UỶ) BAN|UBND|HĐND|VĂN PHÒNG)(?!\p{L})/u;
+// where a name or a company name written in capitals must stop: before the unit named on the next line. -1: it is no name at all
+function unitCut(text,type,s,e){const t=text.slice(s,e);if(t!==t.toUpperCase())return e;const tail=text.slice(s,Math.min(text.length,e+24)),m=UNIT.exec(tail);
+  if(type==='person'&&/(?:^|\s)THANH TRA$/.test(t)&&(t.split(/\s+/).length===2||/(?:PHƯỜNG|XÃ|TỈNH|HUYỆN|QUẬN|THÀNH PHỐ|TP\.?)[ ](?:\p{Lu}+[ ])?$/u.test(text.slice(Math.max(0,s-24),s))))return -1;
+  if(!m||s+m.index>=e)return e;const h=t.slice(0,m.index).trimEnd();if(!h||type==='person'&&h.split(/\s+/).length<2)return -1;return s+h.length}
 const notName=(text,s,e)=>{const w=text.slice(s,e).toLowerCase().split(/\s+/);if(/^(văn|thị)$/.test(w[1]||''))return false;
   return !!AFTER[w[0]]?.test(text.slice(Math.max(0,s-12),s))||/^(?:thể|thê|thẻ|thế)$/.test(w[0])&&(w[1]==='về'||w.length===1&&!/^thế$/.test(w[0]))&&/(?:^|[^\p{L}])CỤ[ \t]+$/u.test(text.slice(Math.max(0,s-5),s))||w[0]==='mã'&&w.length>1&&NOT_NAMES.has(w[0]+' '+w[1])};
 // "Phó Chủ tịch UBND Thành phố <họ tên>": the word before the name is a place word, but the name is a person's
@@ -959,6 +968,7 @@ function scan(text){
   const push=(type,s,e,extra={})=>{
     if(type==='org'||type==='person'){const g=text.slice(s,e).match(/^(.*?\S) {3,}(\S+) (\S+)/);if(g&&(type==='org'||NOT_NAMES.has((g[2]+' '+g[3]).toLowerCase()))){e=s+g[1].length;if(type==='person'&&!g[1].includes(' '))return}}
     const k=text.indexOf('\t',s);if(k>=0&&k<e){e=k;while(e>s&&text[e-1]===' ')e--}if(type==='person'){let i=0,j=near.places.length;while(i<j){const m=(i+j)>>1;near.places[m][1]<=s?i=m+1:j=m}const [a,b]=near.places[i]||[e,e];if(a<e){s=b;while(s<e&&/\s/.test(text[s]))s++;if(s>=e||!/\s/.test(text.slice(s,e)))return}}
+    if(type==='person'||type==='org'){e=unitCut(text,type,s,e);if(e<0)return}
     if(type==='person'&&notName(text,s,e)||/^khu vực$/i.test(text.slice(s,e)))return;if(e>s)found.push({type,s,e,orig:text.slice(s,e),...extra})};
   for(const r of RULES){
     r.re.lastIndex=0;let m;
@@ -1516,6 +1526,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-zoom]');if
   if(e.target.closest('.paper a'))e.preventDefault()});
 {let lk=0;const tw=(a,b)=>a.addEventListener('scroll',()=>{if(lk===b||!shown)return;lk=a;const r=(x,y)=>x/Math.max(1,y);b.scrollTop=r(a.scrollTop,a.scrollHeight-a.clientHeight)*(b.scrollHeight-b.clientHeight);b.scrollLeft=r(a.scrollLeft,a.scrollWidth-a.clientWidth)*(b.scrollWidth-b.clientWidth);clearTimeout(tw.t);tw.t=setTimeout(()=>lk=0,80)},{passive:true});tw($('srcView'),$('prev'));tw($('prev'),$('srcView'))}
 
+// a drawn straight level line (the rule under the letterhead): its place and length in points, or null
+function ruleOf(e){const all=[...e.getElementsByTagName('*')],by=n=>all.find(x=>x.localName===n);
+  const dr=e.localName==='drawing'?e:by('drawing');
+  if(dr){const q=[...dr.getElementsByTagName('*')],f=n=>q.find(x=>x.localName===n),g=f('prstGeom')?.getAttribute('prst'),x=f('extent');if(!/^(line|straightConnector1)$/.test(g||'')||!x||f('txbxContent'))return null;const w=+x.getAttribute('cx')/12700,h=+x.getAttribute('cy')/12700;if(w<8||h>w*.05)return null;
+    const P=f('positionH'),V=f('positionV'),val=(p,n)=>p&&[...p.childNodes].find(c=>c.localName===n)?.textContent;return {w,x:+val(P,'posOffset')/12700||0,al:val(P,'align')||'',y:+val(V,'posOffset')/12700||0,rel:P?.getAttribute('relativeFrom')||'',vrel:V?.getAttribute('relativeFrom')||''}}
+  const l=all.find(x=>x.localName==='line'||x.localName==='shape'&&(/_x0000_t32$/.test(x.getAttribute('type')||'')||x.getAttribute('o:connectortype')==='straight'));if(!l)return null;
+  const st=Object.fromEntries((l.getAttribute('style')||'').split(';').map(x=>x.split(':').map(y=>y.trim().toLowerCase()))),pt=v=>{const m=/^(-?[\d.]+)(pt|in|cm|mm|px)?$/.exec(v||'');return m?+m[1]*({pt:1,in:72,cm:28.35,mm:2.835,px:.75}[m[2]]||.75):0};
+  let x=pt(st['margin-left']||st.left),y=pt(st['margin-top']||st.top),w=pt(st.width),h=pt(st.height);const a=(l.getAttribute('from')||'').split(','),b=(l.getAttribute('to')||'').split(',');if(a.length===2&&b.length===2){x+=Math.min(pt(a[0]),pt(b[0]));y+=pt(a[1]);w=Math.abs(pt(b[0])-pt(a[0]));h=Math.abs(pt(b[1])-pt(a[1]))}
+  if(w<8||h>w*.05)return null;return {w,x,y,al:(st['mso-position-horizontal']||'').replace('absolute',''),rel:st['mso-position-horizontal-relative']||'',vrel:st['mso-position-vertical-relative']||''}}
 // Word: docx-preview draws the cleaned file; each text node carries the number of the node it came from
 async function wordDraw(w){
   window.DocxZip={loadAsync:async m=>({files:Object.fromEntries(Object.entries(m).map(([n,d])=>[n,{async:async t=>t==='blob'?new Blob([d],{type:'image/png'}):d}]))})};
@@ -1524,6 +1543,7 @@ async function wordDraw(w){
   const rel=(id,kind,to)=>`<Relationship Id="${X(id)}" Type="${RELNS}/${kind}" Target="${to}"/>`,rels=x=>`${W1}<Relationships xmlns="${PKG}relationships">${x}</Relationships>`;
   for(const p of w.parts){const root=p.d.documentElement,c=root.cloneNode(true),A=root.getElementsByTagName('*'),B=[...c.getElementsByTagName('*')];let i=0;
     for(const a of A){const b=B[i++];if(a._i!=null){b.textContent=`\uE000${a._i}\uE001${a.textContent}`;b.setAttribute('xml:space','preserve')}if(a.nodeName==='v:textpath')b.removeAttribute('string')}
+    for(const e of [...c.getElementsByTagName('*')].filter(e=>/^(AlternateContent|pict|drawing)$/.test(e.localName)&&!e.parentNode.closest?.('mc\\:AlternateContent'))){const l=ruleOf(e);if(!l)continue;const t=c.ownerDocument.createElementNS(c.namespaceURI,'w:t');t.textContent='\uE002'+JSON.stringify(l);e.replaceWith(t)}
     if(p.kind==='main'){let left=w.cap;for(const e of [...c.getElementsByTagName('w:body')[0].childNodes]){if(e.nodeName==='w:sectPr')continue;if(left<=0){off(e);cut=true;continue}
       if(e.nodeName==='w:tbl')for(const r of [...e.childNodes]){if(r.nodeName!=='w:tr')continue;if(left<=0){off(r);cut=true}else left-=r.getElementsByTagName('w:p').length}else left--}}
     const s=ser.serializeToString(c);for(const m of s.matchAll(/\uE000(\d+)\uE001/g))tagged.add(+m[1]);
@@ -1533,8 +1553,12 @@ async function wordDraw(w){
   try{
     await DocxView.renderAsync(files,host,sty,{className:'docx',inWrapper:false,ignoreLastRenderedPageBreak:false,renderAltChunks:false,renderComments:false,experimental:true,useBase64URL:true});
     const seen=new Set(),tw=document.createTreeWalker(host,4),L=[];while(tw.nextNode())L.push(tw.currentNode);
-    for(const t of L){const m=/^\uE000(\d+)\uE001/.exec(t.data);if(!m){if(/[\uE000\uE001]/.test(t.data))t.data='';continue}seen.add(+m[1]);t.data=t.data.slice(m[0].length);
+    for(const t of L){if(t.data[0]==='\uE002'){try{const l=JSON.parse(t.data.slice(1)),p=t.parentNode.closest('p'),cell=t.parentNode.closest('td'),s=document.createElement('span'),sec=t.parentNode.closest('section');let x=l.x;if(l.rel==='page'&&!cell)x-=parseFloat(sec?.style.paddingLeft)||0;s.className='lnx';s.style.cssText=`width:${l.w}pt;top:${/^(page|margin)$/.test(l.vrel)?'0pt':l.y>=8?`max(${l.y}pt,calc(100% + 3pt))`:l.y+'pt'};`+(l.al==='center'?`left:calc(50% - ${l.w/2}pt)`:l.al==='right'?'right:0':`left:${x}pt`);p.classList.add('ln');p.append(s)}catch(_){}t.data='';continue}const m=/^\uE000(\d+)\uE001/.exec(t.data);if(!m){if(/[\uE000\uE001]/.test(t.data))t.data='';continue}seen.add(+m[1]);t.data=t.data.slice(m[0].length);
       if(t.parentNode.namespaceURI==='http://www.w3.org/1999/xhtml'){const s=document.createElement('span');s.dataset.n=m[1];t.parentNode.insertBefore(s,t);s.append(t)}else t.parentNode.setAttribute('data-n',m[1])}
+    // a paragraph without a style of its own has the file's default paragraph style
+    const dflt=/\.docx p, p\.(docx_[^\s,{]+)/.exec(sty.textContent)?.[1];if(dflt)for(const p of host.querySelectorAll('p'))if(![...p.classList].some(c=>c.startsWith('docx_')))p.classList.add(dflt);
+    // Word goes by the cells' own widths; the column list in the file can be out of date
+    for(const t of host.querySelectorAll('table')){const C=[...t.querySelectorAll(':scope>colgroup>col')],r=[...t.rows].find(r=>r.closest('table')===t&&r.cells.length===C.length&&[...r.cells].every(c=>c.colSpan===1&&/pt$/.test(c.style.width)&&parseFloat(c.style.width)>1));if(C.length&&r)C.forEach((c,i)=>c.style.width=r.cells[i].style.width)}
     await new Promise(r=>setTimeout(r,30));
     w.width=Math.max(300,...[...host.children].map(x=>x.offsetWidth));
     // text the page drawing leaves out (comments, some text boxes) is listed below the pages, so nothing goes unseen
