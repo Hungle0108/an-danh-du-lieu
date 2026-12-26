@@ -911,11 +911,24 @@ function detect(text,custom=[],manual=[]){
 const AFTER={'đồng':/(?:^|[^\p{L}])(?:hợp|hội|cộng)[ \t]+$/iu,'lý':/(?:^|[^\p{L}])(?:thanh|quản|đại|xử|hợp|pháp|tâm|vật|địa)[ \t]+$/iu,'lương':/(?:^|[^\p{L}])(?:tăng|nâng|bảng|phiếu|ứng|chế|tính|mức|trả|tiền|quỹ|kỳ|bậc|hệ số)[ \t]+$/iu,'lục':/(?:^|[^\p{L}])(?:phụ|kỷ|mục|danh)[ \t]+$/iu,'viên':/(?:^|[^\p{L}])(?:nhân|thành|tác|học|giáo|chuyên)[ \t]+$/iu};
 const notName=(text,s,e)=>{const w=text.slice(s,e).toLowerCase().split(/\s+/);if(/^(văn|thị)$/.test(w[1]||''))return false;
   return !!AFTER[w[0]]?.test(text.slice(Math.max(0,s-12),s))||w[0]==='mã'&&w.length>1&&NOT_NAMES.has(w[0]+' '+w[1])};
+// "Phó Chủ tịch UBND Thành phố <họ tên>": the word before the name is a place word, but the name is a person's
+const CITY='an giang|bà rịa|bà rịa - vũng tàu|vũng tàu|bạc liêu|bắc giang|bắc kạn|bắc ninh|bến tre|bình dương|bình định|bình phước|bình thuận|cà mau|cao bằng|cần thơ|đà nẵng|đắk lắk|đắk nông|điện biên|điện biên phủ|đồng nai|đồng tháp|gia lai|hà giang|hà nam|hà nội|hà tĩnh|hải dương|hải phòng|hậu giang|hòa bình|hồ chí minh|hưng yên|khánh hòa|kiên giang|kon tum|lai châu|lạng sơn|lào cai|lâm đồng|long an|nam định|nghệ an|ninh bình|ninh thuận|phú thọ|phú yên|quảng bình|quảng nam|quảng ngãi|quảng ninh|quảng trị|sóc trăng|sơn la|tây ninh|thái bình|thái nguyên|thanh hóa|thừa thiên huế|huế|tiền giang|trà vinh|tuyên quang|vĩnh long|vĩnh phúc|yên bái|thủ đức|biên hòa|cao lãnh|sa đéc|hồng ngự|mỹ tho|gò công|cai lậy|tân an|long xuyên|châu đốc|tân châu|rạch giá|hà tiên|phú quốc|vị thanh|ngã bảy|bà rịa|dĩ an|thuận an|tân uyên|bến cát|thủ dầu một|đồng xoài|long khánh|phan thiết|phan rang - tháp chàm|phan rang|nha trang|cam ranh|tuy hòa|quy nhơn|tam kỳ|hội an|đông hà|đồng hới|vinh|sầm sơn|tam điệp|hoa lư|phủ lý|hạ long|móng cái|cẩm phả|uông bí|chí linh|từ sơn|việt trì|phúc yên|vĩnh yên|phổ yên|sông công|đà lạt|bảo lộc|buôn ma thuột|gia nghĩa|pleiku'.split('|').sort((a,b)=>b.length-a.length);
+const NAMED_AREA=new Set('võ thị sáu|lê minh xuân|phạm văn cội|phạm văn hai|trần văn thời|nguyễn cư trinh|nguyễn thái bình|nguyễn huân|nguyễn phích|nguyễn việt khái|tạ an khương|hồ thị kỷ|lê hồng phong|nguyễn thị minh khai|trần hưng đạo|hoàng văn thụ|hoàng diệu|nguyễn văn cừ|trần quang khải|trần quang diệu|trần quốc toản|trương quang trọng|nguyễn nghiêm|nguyễn trung trực|phan đình phùng|nguyễn thái học|lý thường kiệt|phan bội châu|phan chu trinh|hoàng hoa thám|nguyễn văn trỗi|nguyễn đăng đạo|đinh tiên hoàng|đinh công tráng|lương thế vinh|chu văn an|bạch đằng'.split('|'));
+const LEAD=/(?:chủ tịch|bí thư|giám đốc|trưởng|phó|chánh|đại biểu|đồng chí|uỷ viên|ủy viên|chỉ huy|ông|bà)(?!\p{L})[^,;:!?()\[\]\t]{0,90}$/iu;
+const AREA=new RegExp(`(?<!\\p{L})(${ci('thành phố')}|${ci('tỉnh')}|TP|Tp|tp|${ci('huyện')}|${ci('quận')}|${ci('thị xã')}|${ci('thị trấn')}|${ci('xã')}|${ci('phường')}|${ci('thành ủy')}|${ci('tỉnh ủy')})\\.?[ \\t]*\\n?[ \\t]*(?:(${CITY.map(ci).join('|')})(?!\\p{L})[ \\t]*\\n?[ \\t]*)?((?:${SUR.join('|')}|${SUR.map(x=>x.toUpperCase()).join('|')})(?:${SEP}${CAPW}){2,3})?`,'gu');
+function afterPlace(text){const names=[],places=[];
+  for(const m of text.matchAll(AREA)){const pre=m[0].length-(m[3]||'').length;
+    if(m[2]){const s=m.index+m[0].indexOf(m[2],m[1].length);places.push([s,s+m[2].length])}
+    if(!m[3])continue;const s=m.index+pre,t=m[3].split(/(\s+)/);let n=0,e=s;for(let i=0;i<t.length;i++){if(i%2===0){if(i&&(STOP.has(tc(t[i]))&&!/^(Trung|Nhân|Chi|Sáu|Năm)$/.test(tc(t[i]))||/^(về|đã|kết|chủ|phát|ký)$/i.test(t[i])&&t[i]===t[i].toUpperCase()))break;n++;e=s+t.slice(0,i+1).join('').length}}
+    if(n<3)continue;const name=norm(text.slice(s,e)),big=/^(thành phố|tỉnh|tp|thành ủy|tỉnh ủy)$/i.test(m[1]);
+    if(m[2]||big||LEAD.test(text.slice(Math.max(0,m.index-110),m.index))&&!NAMED_AREA.has(name))names.push([s,e])}
+  return {names,places}}
 function scan(text){
-  const found=[];
+  const found=[],near=afterPlace(text);
   const push=(type,s,e,extra={})=>{
     if(type==='org'||type==='person'){const g=text.slice(s,e).match(/^(.*?\S) {3,}(\S+) (\S+)/);if(g&&(type==='org'||NOT_NAMES.has((g[2]+' '+g[3]).toLowerCase()))){e=s+g[1].length;if(type==='person'&&!g[1].includes(' '))return}}
-    const k=text.indexOf('\t',s);if(k>=0&&k<e){e=k;while(e>s&&text[e-1]===' ')e--}if(type==='person'&&notName(text,s,e)||/^khu vực$/i.test(text.slice(s,e)))return;if(e>s)found.push({type,s,e,orig:text.slice(s,e),...extra})};
+    const k=text.indexOf('\t',s);if(k>=0&&k<e){e=k;while(e>s&&text[e-1]===' ')e--}if(type==='person'){let i=0,j=near.places.length;while(i<j){const m=(i+j)>>1;near.places[m][1]<=s?i=m+1:j=m}const [a,b]=near.places[i]||[e,e];if(a<e){s=b;while(s<e&&/\s/.test(text[s]))s++;if(s>=e||!/\s/.test(text.slice(s,e)))return}}
+    if(type==='person'&&notName(text,s,e)||/^khu vực$/i.test(text.slice(s,e)))return;if(e>s)found.push({type,s,e,orig:text.slice(s,e),...extra})};
   for(const r of RULES){
     r.re.lastIndex=0;let m;
     while((m=r.re.exec(text))){
@@ -947,6 +960,7 @@ function scan(text){
       push(r.type,s,e);
     }
   }
+  for(const [s,e] of near.names)push('person',s,e);
   for(const r of SENS_RULES){r.re.lastIndex=0;let m;while((m=r.re.exec(text)))push('sens',m.index,m.index+m[0].length,{cat:r.cat})}
   // spreadsheet columns: a header row names what each column holds
   extra(text,push);
